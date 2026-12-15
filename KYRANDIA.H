@@ -358,3 +358,12 @@ VOID putlobj(struct gamloc *,struct gamobj *);
 VOID pgmlobj(struct gamobj *);
 CHAR *upperc(CHAR *);
 struct binwrd *binchk(CHAR *,struct binwrd [],INT);
+
+/* WG2 DOS has no C runtime free() in the DLL: use farmalloc()/farfree() there. */
+#ifdef GCDOS
+#define KYALLOC(n) farmalloc(n)
+#define KYFREE(p) farfree(p)
+#else
+#define KYALLOC(n) alcmem(n)
+#define KYFREE(p) free(p)
+#endif

@@ -83,7 +83,7 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
      setmbk(ksmb);
      switch (kyrasub) {
      case 0:
-          kyrply=(struct gmplyr *)alcmem(sizeof(struct gmplyr));
+          kyrply=(struct gmplyr *)KYALLOC(sizeof(struct gmplyr));
           kpmt(KYREDT);
           btumil(usrnum,UIDSIZ-1);
           usrptr->substt=90;
@@ -346,7 +346,7 @@ kyrawho(VOID)                      /* Select User to Edit or Exit to game  */
           prfmsg(KYREDT);
      }
      else if (sameas(margv[0],"x")) {
-          free(kyrply);
+          KYFREE(kyrply);
           btupmt(usrnum,'>');
           btuxmt(usrnum,kyratr);
           entrgp(gmpptr->pgploc,gmpptr,"flown down from the heavens on a golden chariot");

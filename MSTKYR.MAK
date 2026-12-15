@@ -9,7 +9,13 @@ VIRDIR = .\GCVIRDAT
 #PARSEOPTS = $(PARSEOPTS) -DIS30 -S
 PARSEOPTS = $(PARSEOPTS) -DIS30
 
-DEFILE = 
+DEFILE =
+
+!if $(OS) == WG2
+DLLLIB = $(DLLLIB) $(BORLAND)\lib\mathh.lib ${DOSEXT}\bc4\lib\phapi.lib
+MATHDLL = $(DOSEXT)\bc4\lib\fpdmy
+DEFILE = $(WGLIBDIR)\mathdef.def
+!endif
 
 VIRFILES =          \
      GCVIRDAT\mstkyr.vir
@@ -20,19 +26,19 @@ DLLLIB =            \
      galgsbl.lib
 
 OBJFILES =          \
-     kyraloc.obj    \
-     kyrandia.obj   \
-     kyranim.obj    \
-     kyrcmds.obj    \
-     kyrlocs.obj    \
-     kyrobjr.obj    \
-     kyrobjs.obj    \
-     kyrprot.obj    \
-     kyrrous.obj    \
-     kyrspel.obj    \
-     kyrsysp.obj    \
-     kyrutil.obj    \
-     gamutils.obj
+     ${TEMPDIR}\kyraloc.obj    \
+     ${TEMPDIR}\kyrandia.obj   \
+     ${TEMPDIR}\kyranim.obj    \
+     ${TEMPDIR}\kyrcmds.obj    \
+     ${TEMPDIR}\kyrlocs.obj    \
+     ${TEMPDIR}\kyrobjr.obj    \
+     ${TEMPDIR}\kyrobjs.obj    \
+     ${TEMPDIR}\kyrprot.obj    \
+     ${TEMPDIR}\kyrrous.obj    \
+     ${TEMPDIR}\kyrspel.obj    \
+     ${TEMPDIR}\kyrsysp.obj    \
+     ${TEMPDIR}\kyrutil.obj    \
+     ${TEMPDIR}\gamutils.obj
 
 mstkyr.dll:         \
      $(GCBUILD)     \
@@ -41,7 +47,7 @@ mstkyr.dll:         \
      $(DEFILE)      \
      $(VIRFILES)
      $(LINK) $(LIBCMD) @&&|
-$(PRODLL) $(OBJFILES)
+$(PRODLL) ${MATHDLL} $(OBJFILES)
 $(RUNDIR)\$&
 $(RUNDIR)\$&
 $(DLLLIB) $(LINKDLL)

@@ -374,7 +374,7 @@ kyhup(VOID)                        /* Kyrandia hangup routine              */
      }
      if (usroff(usrnum)->state == kyrstt && usroff(usrnum)->substt == 90) {
           kinuse=kyrasub=0;
-          free(kyrply);
+          KYFREE(kyrply);
      }
 }
 
