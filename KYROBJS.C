@@ -51,7 +51,7 @@
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "elwkyrm.h"
+#include "mstkyrm.h"
 
 static VOID k_nulrou(VOID);
 

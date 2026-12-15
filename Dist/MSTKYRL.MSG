@@ -1,7 +1,7 @@
 
  Kyrandia locations.
 
-LEVEL6 {Elwynor Technologies: Kyrandia Locations}
+LEVEL6 {Moonshae Telecomm: Kyrandia Locations}
 
 
 FOREST {...You're in a dark forest.  Tall, ominous pine trees surround you, their

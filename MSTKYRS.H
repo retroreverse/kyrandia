@@ -1,4 +1,4 @@
-/*  Message-number definitions derived from "ELWKYRS.MSG"  */
+/*  Message-number definitions derived from "MSTKYRS.MSG"  */
 
 #define KINUSE      1
 #define KYREDT      2

@@ -7,7 +7,8 @@
                       /____/
                                                                                            
                                  version 7.2
-                     Copyright (c) 2024 Elwynor Technologies
+                          By: Moonshae Telecomm (MST)
+                     Copyright (c) 2026 Elwynor Technologies
 </pre>
 
 ## THE BACK STORY...
@@ -80,11 +81,11 @@
  it to your menu, configure the MSG file to your liking, and start 
  Major BBS!  It's that easy! 
 
- Kyrandia has three message files. Within ELWKYRM, you can define the key 
+ Kyrandia has three message files. Within MSTKYRM, you can define the key 
  required to play the game, and decide whether to allow users to exchange 
  Kyrandia gold for BBS credits. There are also some solution strings in 
  level 4, and general text blocks in level 6. The other two files customize 
- location text (ELWKYRL.MSG) and SysOp editor text (ELWKYRS.MSG).  
+ location text (MSTKYRL.MSG) and SysOp editor text (MSTKYRS.MSG).  
 
 ## MODULE HISTORY
  
@@ -112,6 +113,18 @@
  the Galacticomm intellectual property. It was fully ported to Worldgroup 3.2
  in April 2021, and ported to The Major BBS v10 in April 2023.
  
+## UPGRADING FROM ELWKYR
+
+ This module was previously named ELWKYR. With the server shut down:
+
+ 1. Keep a copy of ELWKYR.DAT and ELWKYR.LCS, and of any ELWKYR*.MSG files
+    you have customised.
+ 2. Unzip the new files into your server directory.
+ 3. Copy your ELWKYR.DAT over MSTKYR.DAT, and your ELWKYR.LCS over
+    MSTKYR.LCS, to keep your game and players.
+ 4. Copy your settings and text changes into the new MSTKYR*.MSG files.
+ 5. Remove the old ELWKYR DLL, MDF, MSG, MCV, H, USR, DAT, LCS and VIR files.
+
 ## LICENSE
 
  This project is licensed under the AGPL v3. Additional terms apply to 
@@ -135,13 +148,13 @@
 
  This is a Worldgroup 3.2 / Major BBS v10 module. It's compiled using Borland
  C/C++ 5.0 for Worldgroup 3.2. If you have a working Worldgroup 3.2 development
- kit, a simple "make -f ELWKYR" should do it! For Major BBS v10, import this
- project folder in the isv/ subtree of Visual Studio 2022, right click the
+ kit, a simple "make -f MSTKYR" should do it! For Major BBS v10, import this
+ project folder in the isv/ subtree of Visual Studio 2026, right click the
  project name and choose build! When ready to build for "release", ensure you
  are building for release.
 
 ## PACKING UP
 
  The DIST folder includes all of the items that should be packaged up in a 
- ELWKYR.ZIP. When unzipped in a Worldgroup 3.2 or Major BBS V10 installation 
+ MSTKYR-V10.ZIP or MSTKYR-WG32.ZIP. When unzipped in a Worldgroup 3.2 or Major BBS V10 installation 
  folder, it "installs" the module.

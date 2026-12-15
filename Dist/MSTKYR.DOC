@@ -6,7 +6,8 @@
                       /____/
                                                                                            
                                  version 7.2
-                     Copyright (c) 2024 Elwynor Technologies
+                          By: Moonshae Telecomm (MST)
+                     Copyright (c) 2026 Elwynor Technologies
                                            
  
  THE BACK STORY...
@@ -73,17 +74,30 @@
  "spells".  To see how many hit points you have, type "hits".  To see what
  objects you are holding, type "inv".  And if you need it, type "help".
 
+ UPGRADING FROM ELWKYR
+
+ This module was previously named ELWKYR. With the server shut down:
+
+ 1. Keep a copy of ELWKYR.DAT and ELWKYR.LCS, and of any ELWKYR*.MSG files
+    you have customised.
+ 2. Unzip the new files into your server directory.
+ 3. Copy your ELWKYR.DAT over MSTKYR.DAT, and your ELWKYR.LCS over
+    MSTKYR.LCS, to keep your game and players.
+ 4. Copy your settings and text changes into the new MSTKYR*.MSG files.
+ 5. Remove the old ELWKYR DLL, MDF, MSG, MCV, H, USR, DAT, LCS and VIR files.
+
+ 
  INSTALLATION AND CONFIGURATION
  
  Simply unzip the archive to your Major BBS server directory, add 
  it to your menu, configure the MSG file to your liking, and start 
  Major BBS!  It's that easy! 
 
- Kyrandia has three message files. Within ELWKYRM, you can define the key 
+ Kyrandia has three message files. Within MSTKYRM, you can define the key 
  required to play the game, and decide whether to allow users to exchange 
  Kyrandia gold for BBS credits. There are also some solution strings in 
  level 4, and general text blocks in level 6. The other two files customize 
- location text (ELWKYRL.MSG) and SysOp editor text (ELWKYRS.MSG).  
+ location text (MSTKYRL.MSG) and SysOp editor text (MSTKYRS.MSG).  
 
  MODULE HISTORY
  

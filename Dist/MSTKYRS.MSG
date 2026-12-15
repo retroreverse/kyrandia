@@ -1,7 +1,7 @@
 
  Kyrandia Player Editor.
 
-LEVEL6 {Elwynor Technologies: Kyrandia Player Editor}
+LEVEL6 {Moonshae Telecomm: Kyrandia Player Editor}
 
 KINUSE {***
 Sorry, but only one person can be in the Kyrandia Player Editor at a time.

@@ -1,0 +1,7 @@
+; Filename: MSTKYR_EXP.DEF
+LIBRARY MSTKYR.DLL
+; *** Visual Studio 2019 EXPORT ALIASES ONLY ***
+; Module Description Here - Copyright (c) Skynet, Inc.
+; Originally by Moonshae Telecomm
+EXPORTS
+    init__mstkyr=_init__mstkyr	@1

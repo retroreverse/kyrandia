@@ -51,11 +51,11 @@
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "elwkyrm.h"
+#include "mstkyrm.h"
 #undef LEVEL6
-#include "elwkyrl.h"
+#include "mstkyrl.h"
 #undef LEVEL6
-#include "elwkyrs.h"
+#include "mstkyrs.h"
 
 static VOID whispr(VOID);
 static VOID yeller(VOID);

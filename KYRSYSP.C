@@ -53,9 +53,9 @@
 #include "kyrandia.h"
 #include "kyrspls.h"
 #undef LEVEL6
-#include "elwkyrs.h"
+#include "mstkyrs.h"
 #undef LEVEL6
-#include "elwkyrm.h"
+#include "mstkyrm.h"
 
 static VOID kyrawho(VOID);
 static VOID kyramnu(VOID);

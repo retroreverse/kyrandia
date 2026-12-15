@@ -8,8 +8,9 @@
  *                                    6.00 Converstion - E. Bush 3/12/92     *
  *                 (v7.1) Worldgroup 3.2 Conversion - R. Hadsall 4/24/2021   *
  *                   (v7.2) Major BBS 10 Conversion - R. Hadsall 4/18/2023   *
+ *                  Rename to "MST" ISV tag - R. Hadsall 12/15/2026          *
  *                                                                           *
- * Copyright (C) 1988-2024 Rick Hadsall.  All Rights Reserved.               *
+ * Copyright (C) 1988-2026 Rick Hadsall.  All Rights Reserved.               *
  *                                                                           *
  * This program is free software: you can redistribute it and/or modify      *
  * it under the terms of the GNU Affero General Public License as published  *
@@ -51,15 +52,15 @@
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "elwkyrm.h"
-#include "elwkyrl.h"
+#include "mstkyrm.h"
+#include "mstkyrl.h"
 
-#define KYRAMDF     "ELWKYR.MDF"
-#define KYRLMCV     "elwkyrl.mcv"
-#define KYRSMCV     "elwkyrs.mcv"
-#define KYRMMCV     "elwkyrm.mcv"
-#define KYRADAT     "elwkyr.dat"
-#define KYRALCS     "elwkyr.lcs"
+#define KYRAMDF     "MSTKYR.MDF"
+#define KYRLMCV     "mstkyrl.mcv"
+#define KYRSMCV     "mstkyrs.mcv"
+#define KYRMMCV     "mstkyrm.mcv"
+#define KYRADAT     "mstkyr.dat"
+#define KYRALCS     "mstkyr.lcs"
 
 VOID fixmargc(VOID);
 
@@ -136,7 +137,7 @@ CHAR_BUFFER(APPEARCLOUDMIST, 80, "appeared in a cloud of mists");
 CHAR_BUFFER(APPEARFLASH, 80, "appeared in a flash");
 
 VOID EXPORT
-init__elwkyr(VOID)                 /* initialize Kyrandia                  */
+init__mstkyr(VOID)                 /* initialize Kyrandia                  */
 {
      INT n;
 
@@ -160,7 +161,7 @@ init__elwkyr(VOID)                 /* initialize Kyrandia                  */
      kinuse=kyrasub=0;        /* Initialize Editor Package */
      fixmargc();
 
-     shocst(spr("ELW Kyrandia v%s", gamver), "(C) Copyright 2024 Elwynor Technologies - www.elwynor.com");
+     shocst(spr("Kyrandia v%s", gamver), "(C) Copyright 2026 Elwynor Technologies - www.elwynor.com");
 }
 
 GBOOL

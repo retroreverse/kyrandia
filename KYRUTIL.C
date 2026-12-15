@@ -51,7 +51,7 @@
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "elwkyrm.h"
+#include "mstkyrm.h"
 
 static struct utlgmp {        /* utility game-player structure             */
      CHAR uidnam[APNSIZ];     /* player's name                             */

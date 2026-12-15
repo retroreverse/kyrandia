@@ -51,9 +51,9 @@
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "elwkyrm.h"
+#include "mstkyrm.h"
 #undef LEVEL6
-#include "elwkyrl.h"
+#include "mstkyrl.h"
 
 CHAR *cright[4]={
      "       Multi-player Gaming System",

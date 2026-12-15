@@ -1,4 +1,4 @@
-/*  Message-number definitions derived from "ELWKYRL.MSG"  */
+/*  Message-number definitions derived from "MSTKYRL.MSG"  */
 
 #define FOREST      1
 #define DTPASS      2

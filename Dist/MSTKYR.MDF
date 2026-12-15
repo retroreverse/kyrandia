@@ -1,19 +1,20 @@
-; ELWKYR.MDF
+; MSTKYR.MDF
 
 Module name: Kyrandia (Fantasy-world)
 
 
 Developer: Elwynor Technologies
+Original Developer: Moonshae Telecomm
 
 Requires:
 Replaces:
 
 Install:
 
-Online user manual: ELWKYR.USR
+Online user manual: MSTKYR.USR
 
-DLLs: ELWKYR
-MSGs: ELWKYRM ELWKYRL ELWKYRS 
+DLLs: MSTKYR
+MSGs: MSTKYRM MSTKYRL MSTKYRS 
 
 Btrieve files:     1
 

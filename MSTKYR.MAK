@@ -1,5 +1,5 @@
 ###############################################################################
-#####               This makefile generates ELWKYR.DLL                    #####
+#####               This makefile generates MSTKYR.DLL                    #####
 ###############################################################################
 !include $(WGDEV)\src\gcrules.mak
 
@@ -12,7 +12,7 @@ PARSEOPTS = $(PARSEOPTS) -DIS30
 DEFILE = 
 
 VIRFILES =          \
-     GCVIRDAT\elwkyr.vir
+     GCVIRDAT\mstkyr.vir
 
 DLLLIB =            \
      $(DLLLIB)      \
@@ -34,7 +34,7 @@ OBJFILES =          \
      kyrutil.obj    \
      gamutils.obj
 
-elwkyr.dll:         \
+mstkyr.dll:         \
      $(GCBUILD)     \
      $(OBJFILES)    \
      $(DLLLIB)      \

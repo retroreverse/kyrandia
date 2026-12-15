@@ -15,13 +15,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ELWKYRL.H">
+    <ClInclude Include="MSTKYRL.H">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ELWKYRM.H">
+    <ClInclude Include="MSTKYRM.H">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ELWKYRS.H">
+    <ClInclude Include="MSTKYRS.H">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="KYRANDIA.H">
@@ -76,10 +76,10 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="ELWKYR_EXP.DEF">
+    <None Include="MSTKYR_EXP.DEF">
       <Filter>Source Files</Filter>
     </None>
-    <None Include="ELWKYR_LIB.DEF">
+    <None Include="MSTKYR_LIB.DEF">
       <Filter>Source Files</Filter>
     </None>
   </ItemGroup>

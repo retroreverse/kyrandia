@@ -1,4 +1,4 @@
-/*  Message-number definitions derived from "ELWKYRM.MSG"  */
+/*  Message-number definitions derived from "MSTKYRM.MSG"  */
 
 #define ACTCOD      1
 #define KYRKEY      2

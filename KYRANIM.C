@@ -50,7 +50,7 @@
 
 #include "gcomm.h"
 #include "majorbbs.h"
-#include "elwkyrm.h"
+#include "mstkyrm.h"
 #include "kyrandia.h"
 
 static struct gmplyr *rndlgp(INT);
