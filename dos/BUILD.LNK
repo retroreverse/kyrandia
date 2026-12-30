@@ -1,0 +1,18 @@
+p:\bc3\lib\c0phdll +
+KYRALOC +
+KYRANDIA +
+KYRANIM +
+KYRCMDS +
+KYRLOCS +
+KYROBJR +
+KYROBJS +
+KYRPROT +
+KYRROUS +
+KYRSPEL +
+KYRSYSP +
+KYRUTIL +
+GAMUTILS
+GALKYR.DLL
+GALKYR.MAP
+p:\bc3\lib\phapi l:\galimp l:\gsblimp /Twd /s /n
+l:\nodef

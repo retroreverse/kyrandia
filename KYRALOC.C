@@ -1,92 +1,48 @@
-/*****************************************************************************
- *                                                                           *
- *   KYRANDIA, Fantasy-world of Legends                     Version 7.20     *
- *                                                                           *
- *   KYRALOC.C (DYNALOC.C) - Dynamic allocation routines                     *
- *                                                                           *
- *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88     *
- *                                      6.0 Conversion - E. Bush 3/12/92     *
- *                 (v7.1) Worldgroup 3.2 Conversion - R. Hadsall 4/24/2021   *
- *                   (v7.2) Major BBS 10 Conversion - R. Hadsall 4/18/2023   *
- *                                                                           *
- * Copyright (C) 1988-2024 Rick Hadsall.  All Rights Reserved.               *
- *                                                                           *
- * This program is free software: you can redistribute it and/or modify      *
- * it under the terms of the GNU Affero General Public License as published  *
- * by the Free Software Foundation, either version 3 of the License, or      *
- * (at your option) any later version.                                       *
- *                                                                           *
- * This program is distributed in the hope that it will be useful,           *
- * but WITHOUT ANY WARRANTY; without even the implied warranty of            *
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the              *
- * GNU Affero General Public License for more details.                       *
- *                                                                           *
- * You should have received a copy of the GNU Affero General Public License  *
- * along with this program. If not, see <https://www.gnu.org/licenses/>.     *
- *                                                                           *
- * Additional Terms for Contributors:                                        *
- * 1. By contributing to this project, you agree to assign all right, title, *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies.                              *
- * 2. You grant Rick Hadsall and Elwynor Technologies a non-exclusive,       *
- *    royalty-free, worldwide license to use, reproduce, prepare derivative  *
- *    works of, publicly display, publicly perform, sublicense, and          *
- *    distribute your contributions                                          *
- * 3. You represent that you have the legal right to make your contributions *
- *    and that the contributions do not infringe any third-party rights.     *
- * 4. Rick Hadsall and Elwynor Technologies are not obligated to incorporate *
- *    any contributions into the project.                                    *
- * 5. This project is licensed under the AGPL v3, and any derivative works   *
- *    must also be licensed under the AGPL v3.                               *
- * 6. If you create an entirely new project (a fork) based on this work, it  *
- *    must also be licensed under the AGPL v3, you assign all right, title,  *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies, and you must include these   *
- *    additional terms in your project's LICENSE file(s).                    *
- *                                                                           *
- * By contributing to this project, you agree to these terms.                *
- *                                                                           *
- *****************************************************************************/
-
+/***************************************************************************
+ *                                                                         *
+ *   KYRANDIA, Fantasy-world of Legends                     Version 7.00   *
+ *                                                                         *
+ *   Copyright (C) 1988-1992 GALACTICOMM, Inc.    All Rights Reserved.     *
+ *                                                                         *
+ *   KYRALOC.C (DYNALOC.C) - Dynamic allocation routines                   *
+ *                                                                         *
+ *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88   *
+ *                                      6.0 Conversion - E. Bush 3/12/92   *
+ ***************************************************************************/
+#define GCWINNT 1
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
 
-static CHAR *kgtaln(VOID);
+static
+char *kgtaln(void);
 
 #define LINSIZ 80
 
-static CHAR klbuf[LINSIZ];
-static CHAR *khbuf;
-static FILE *klfp;
 
-static CHAR *
-kgtaln(VOID)                       /* get a line of text from a file       */
+static
+char klbuf[80],*khbuf;
+static
+FILE *klfp;
+
+static
+char *
+kgtaln(void)                       /* get a line of text from a file       */
 {
-     CHAR *retval;
+     char *retval;
 
      retval=fgets(klbuf,LINSIZ,klfp);
      return(retval);
 }
 
-VOID
-creatl(                            /* create location table from file      */
-CHAR *locfil)
+void
+creatl(locfil)                     /* create location table from file      */
+char *locfil;
 {
-     INT locno;
-     INT siz;
-     INT i;
-     INT jnk;
-     INT gi_north;
-     INT gi_east;
-     INT gi_south;
-     INT gi_west;
-     INT obidx1;
-     INT obidx2;
-     INT obidx3;
-     INT obidx4;
-     INT obidx5;
-     INT obidx6;
+     int locno;
+     int siz,i,jnk;
+     int gi_north,gi_east,gi_south,gi_west;
+     int obidx1,obidx2,obidx3,obidx4,obidx5,obidx6;
 
      usrnum=-1;
      if ((klfp=fopen(locfil,FOPRA)) == NULL) {

@@ -1,63 +1,24 @@
-/*****************************************************************************
- *                                                                           *
- *   KYRANDIA, Fantasy-world of Legends                     Version 7.20     *
- *                                                                           *
- *   KYRROUS.C (KLCROUS.C) - Room-specific command routines                  *
- *                                                                           *
- *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88     *
- *                                    6.00 Converstion - E. Bush 3/12/92     *
- *                 (v7.1) Worldgroup 3.2 Conversion - R. Hadsall 4/24/2021   *
- *                   (v7.2) Major BBS 10 Conversion - R. Hadsall 4/18/2023   *
- *                                                                           *
- * Copyright (C) 1988-2024 Rick Hadsall.  All Rights Reserved.               *
- *                                                                           *
- * This program is free software: you can redistribute it and/or modify      *
- * it under the terms of the GNU Affero General Public License as published  *
- * by the Free Software Foundation, either version 3 of the License, or      *
- * (at your option) any later version.                                       *
- *                                                                           *
- * This program is distributed in the hope that it will be useful,           *
- * but WITHOUT ANY WARRANTY; without even the implied warranty of            *
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the              *
- * GNU Affero General Public License for more details.                       *
- *                                                                           *
- * You should have received a copy of the GNU Affero General Public License  *
- * along with this program. If not, see <https://www.gnu.org/licenses/>.     *
- *                                                                           *
- * Additional Terms for Contributors:                                        *
- * 1. By contributing to this project, you agree to assign all right, title, *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies.                              *
- * 2. You grant Rick Hadsall and Elwynor Technologies a non-exclusive,       *
- *    royalty-free, worldwide license to use, reproduce, prepare derivative  *
- *    works of, publicly display, publicly perform, sublicense, and          *
- *    distribute your contributions                                          *
- * 3. You represent that you have the legal right to make your contributions *
- *    and that the contributions do not infringe any third-party rights.     *
- * 4. Rick Hadsall and Elwynor Technologies are not obligated to incorporate *
- *    any contributions into the project.                                    *
- * 5. This project is licensed under the AGPL v3, and any derivative works   *
- *    must also be licensed under the AGPL v3.                               *
- * 6. If you create an entirely new project (a fork) based on this work, it  *
- *    must also be licensed under the AGPL v3, you assign all right, title,  *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies, and you must include these   *
- *    additional terms in your project's LICENSE file(s).                    *
- *                                                                           *
- * By contributing to this project, you agree to these terms.                *
- *                                                                           *
- *****************************************************************************/
+/***************************************************************************
+ *                                                                         *
+ *   KYRANDIA, Fantasy-world of Legends                     Version 7.00   *
+ *                                                                         *
+ *   Copyright (C) 1988-1992 GALACTICOMM, Inc.    All Rights Reserved.     *
+ *                                                                         *
+ *   KYRROUS.C (KLCROUS.C) - Room-specific command routines                *
+ *                                                                         *
+ *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88   *
+ *                                                                         *
+ ***************************************************************************/
 
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "mstkyrm.h"
+#include "galkyrm.h"
 #include "kyrspls.h"
 
-static GBOOL drkutl(VOID);
-static GBOOL chklvl(INT level);
-static VOID glvutl(VOID);
-
+STATIC int drkutl(void);
+STATIC int chklvl(int level);
+STATIC void glvutl(void);
 
 struct binwrd *wrdptr;
 
@@ -67,12 +28,33 @@ struct binwrd seewrds[3]={
      {"see",NULL}
 };
 
-struct binwrd buywrds[4]={
-     {"buy",NULL},
-     {"order",NULL},
-     {"pay",NULL},
-     {"purchase",NULL}
-};
+int
+willow(void)                       /* willow tree room specific handling   */
+{
+     char *stg;
+
+     gi_bagthe();
+     bagprep();
+     if ((wrdptr=binchk(margv[0],seewrds,3)) != NULL) {
+          if (margc > 1
+            && (sameto(margv[1],"tree") || sameto(margv[1],"willow"))) {
+               prfmsg(KID046);
+               outprf(usrnum);
+               return(0);
+          }
+          return(1);
+     }
+     stg=getmsg(WILCMD);
+     if (sameas(margv[0],stg)) {
+          if (chklvl(2)) {
+               glvutl();
+               gmpptr->defspls|=SBD053;
+               msgutl2(LVL200,GETLVL);
+          }
+          return(0);
+     }
+     return(1);
+}
 
 struct binwrd trdwrds[3]={
      {"give",NULL},
@@ -80,49 +62,10 @@ struct binwrd trdwrds[3]={
      {"trade",NULL}
 };
 
-struct binwrd getwrds[4]={
-     {"get",NULL},
-     {"grab",NULL},
-     {"pick",NULL},
-     {"take",NULL}
-};
-
-struct binwrd digwrds[4]={
-     {"dig",NULL},
-     {"hunt",NULL},
-     {"look",NULL},
-     {"search",NULL}
-};
-
-struct binwrd toswrds[3]={
-     {"drop",NULL},
-     {"throw",NULL},
-     {"toss",NULL}
-};
-
-struct binwrd putwrds[3]={
-     {"lay",NULL},
-     {"place",NULL},
-     {"put",NULL}
-};
-
-struct binwrd drpwrds[5]={
-     {"drop",NULL},
-     {"insert",NULL},
-     {"put",NULL},
-     {"stick",NULL},
-     {"thrust",NULL}
-};
-
-struct binwrd saywrds[3]={
-     {"say",NULL},
-     {"speak",NULL},
-     {"state",NULL}
-};
-
-static struct gemlst {
-     CHAR *name;
-     INT value;
+static
+struct gemlst {
+     char *name;
+     int value;
 } gemlst[12]={
      {"ruby",22},
      {"emerald",25},
@@ -138,9 +81,54 @@ static struct gemlst {
      {"bloodstone",20}
 };
 
-static struct spurch {
+int
+getgol(void)                       /* exchange gems for gold or items      */
+{
+     int i;
+
+     gi_bagthe();
+     if ((wrdptr=binchk(margv[0],trdwrds,3)) != NULL) {
+          if (margc > 1 && (objptr=fgmpobj(margv[1])) != NULL) {
+               for (i=0 ; i < 12 ; i++) {
+                    if (sameas(objptr->name,gemlst[i].name)) {
+                         tgmpobj(objno);
+                         gmpptr->gold+=gemlst[i].value;
+                         prfmsg(TRDM00,gemlst[i].value);
+                         outprf(usrnum);
+                         prfmsg(TRDM01,gmpptr->altnam,dobutl(objptr),
+                                       gemlst[i].value);
+                         sndoth();
+                         return(0);
+                    }
+               }
+               if (sameas(objptr->name,"kyragem")) {
+                    tgmpobj(objno);
+                    pgmpobj(&gmobjs[28],0);
+                    prfmsg(TRDM02);
+                    outprf(usrnum);
+                    prfmsg(TRDM03,gmpptr->altnam);
+                    sndoth();
+                    return(0);
+               }
+               prfmsg(TRDM04);
+               outprf(usrnum);
+               prfmsg(TRDM03,gmpptr->altnam);
+               sndoth();
+               return(0);
+          }
+          prfmsg(TRDM05);
+          outprf(usrnum);
+          prfmsg(TRDM03,gmpptr->altnam);
+          sndoth();
+          return(0);
+     }
+     return(1);
+}
+
+static
+struct spurch {
      struct spell *spell;
-     INT price;
+     int price;
 } splinv[16]={
      {&spells[5],80},      /* burnup  */
      {&spells[7],100},     /* cantcmeha */
@@ -160,88 +148,17 @@ static struct spurch {
      {&spells[65],50}      /* zapher  */
 }, *s2bptr;
 
-CHAR_BUFFER(SAYDONE, 80, "...Done.\r");
-CHAR_BUFFER(SAYOUCH, 80, "...Ouch!\r");
-CHAR_BUFFER(YOURPRAYERHEARD, 80, "...Your prayers are heard.\r");
-CHAR_BUFFER(GODDESSBLESSESYOU, 80, "...The Goddess blesses you.\r");
+struct binwrd buywrds[4]={
+     {"buy",NULL},
+     {"order",NULL},
+     {"pay",NULL},
+     {"purchase",NULL}
+};
 
-
-GBOOL
-willow(VOID)                       /* willow tree room specific handling   */
+int
+buyspl(void)                       /* buy a spell and pay for it           */
 {
-     CHAR *stg;
-
-     gi_bagthe();
-     bagprep();
-     if ((wrdptr=binchk(margv[0],seewrds,3)) != NULL) {
-          if (margc > 1
-            && (sameto(margv[1],"tree") || sameto(margv[1],"willow"))) {
-               prfmsg(KID046);
-               outprf(usrnum);
-               return(FALSE);
-          }
-          return(TRUE);
-     }
-     stg=getmsg(WILCMD);
-     if (sameas(margv[0],stg)) {
-          if (chklvl(2)) {
-               glvutl();
-               gmpptr->defspls|=SBD053;
-               msgutl2(LVL200,GETLVL);
-          }
-          return(FALSE);
-     }
-     return(TRUE);
-}
-
-GBOOL
-getgol(VOID)                       /* exchange gems for gold or items      */
-{
-     INT i;
-
-     gi_bagthe();
-     if ((wrdptr=binchk(margv[0],trdwrds,3)) != NULL) {
-          if (margc > 1 && (objptr=fgmpobj(margv[1])) != NULL) {
-               for (i=0 ; i < 12 ; i++) {
-                    if (sameas(objptr->name,gemlst[i].name)) {
-                         tgmpobj(objno);
-                         gmpptr->gold+=(USHORT)gemlst[i].value;
-                         prfmsg(TRDM00,gemlst[i].value);
-                         outprf(usrnum);
-                         prfmsg(TRDM01,gmpptr->altnam,dobutl(objptr),
-                                       gemlst[i].value);
-                         sndoth();
-                         return(FALSE);
-                    }
-               }
-               if (sameas(objptr->name,"kyragem")) {
-                    tgmpobj(objno);
-                    pgmpobj(&gmobjs[28],0);
-                    prfmsg(TRDM02);
-                    outprf(usrnum);
-                    prfmsg(TRDM03,gmpptr->altnam);
-                    sndoth();
-                    return(FALSE);
-               }
-               prfmsg(TRDM04);
-               outprf(usrnum);
-               prfmsg(TRDM03,gmpptr->altnam);
-               sndoth();
-               return(FALSE);
-          }
-          prfmsg(TRDM05);
-          outprf(usrnum);
-          prfmsg(TRDM03,gmpptr->altnam);
-          sndoth();
-          return(FALSE);
-     }
-     return(TRUE);
-}
-
-GBOOL
-buyspl(VOID)                       /* buy a spell and pay for it           */
-{
-     INT i;
+     int i;
 
      gi_bagthe();
      bagprep();
@@ -261,7 +178,7 @@ buyspl(VOID)                       /* buy a spell and pay for it           */
                          prfmsg(BUYM03,gmpptr->altnam,hisher(gmpptr),
                                        gmpptr->altnam);
                          sndoth();
-                         gmpptr->gold-=(USHORT)s2bptr->price;
+                         gmpptr->gold-=s2bptr->price;
                          switch (s2bptr->spell->sbkref) {
                          case OFFENS:
                               gmpptr->offspls|=s2bptr->spell->bitdef;
@@ -273,28 +190,37 @@ buyspl(VOID)                       /* buy a spell and pay for it           */
                               gmpptr->othspls|=s2bptr->spell->bitdef;
                          }
                     }
-                    return(FALSE);
+                    return(0);
                }
           }
           prfmsg(BUYM04);
           outprf(usrnum);
           prfmsg(BUYM01,gmpptr->altnam,himher(gmpptr));
           sndoth();
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-temple(VOID)                       /* temple room specific command handling*/
+struct binwrd putwrds[3]={
+     {"lay",NULL},
+     {"place",NULL},
+     {"put",NULL}
+};
+
+extern
+int chantd;
+
+int
+temple(void)                       /* temple room specific command handling*/
 {
-     INT gold,offer;
-     CHAR *stg;
+     int gold,offer;
+     char *stg;
 
      gi_bagthe();
      if ((wrdptr=binchk(margv[0],putwrds,3)) != NULL) {
           if ((objptr=fgmpobj(margv[1])) != NULL && chantd == 5) {
-               offer=(INT)(objptr-gmobjs);
+               offer=(int)(objptr-gmobjs);
                tgmpobj(objno);
                switch (offer) {
                case 18:
@@ -312,12 +238,12 @@ temple(VOID)                       /* temple room specific command handling*/
                default:
                     msgutl2(OFFER0,OFFER1);
                }
-               return(FALSE);
+               return(0);
           }
      }
      if (margc > 1
        && sameas(margv[0],"chant") && sameas(margv[1],"tashanna")) {
-          btuxmt(usrnum,SAYDONE);
+          btuxmt(usrnum,"...Done.\r");
           prf("***\rThe altar ");
           if (!chantd) {
                prf("begins to glow dimly.\r");
@@ -327,7 +253,7 @@ temple(VOID)                       /* temple room specific command handling*/
           }
           sndloc(7);
           chantd++;
-          return(FALSE);
+          return(0);
      }
      rstrin();
      stg=getmsg(TEMPLE);
@@ -336,14 +262,14 @@ temple(VOID)                       /* temple room specific command handling*/
                glvutl();
                msgutl2(LVL300,GETLVL);
           }
-          return(FALSE);
+          return(0);
      }
      parsin();
      if (sameas(margv[0],"pray") || sameas(margv[0],"meditate")) {
           prfmsg(TMPRAY);
           outprf(usrnum);
           sndutl("praying to the Goddess Tashanna.");
-          return(FALSE);
+          return(0);
      }
      if (sameas(margv[0],"marry") || sameas(margv[0],"wed")) {
           if (findgp(margv[1])) {
@@ -370,7 +296,7 @@ temple(VOID)                       /* temple room specific command handling*/
           else {
                msgutl2(MARRY7,MARRY8);
           }
-          return(FALSE);
+          return(0);
      }
      if (margc > 2 && sameas(margv[0],"offer")
        && (sameas(margv[2],"gold") || sameas(margv[2],"pieces"))) {
@@ -382,34 +308,34 @@ temple(VOID)                       /* temple room specific command handling*/
           else {
                if (!hasmkey(KYRKEY)) {
                     msgutl2(NPAY02,NPAY03);
-                    gmpptr->gold-=(USHORT)gold;
+                    gmpptr->gold-=gold;
                }
                else if (!givrcrd) {
                     prfmsg(NOGTCR);
                     outprf(usrnum);
                     prfmsg(OGETCR,gmpptr->altnam);
                     sndoth();
-                    gmpptr->gold-=(USHORT)gold;
+                    gmpptr->gold-=gold;
                }
                else {
                     prfmsg(UGETCR,gold);
                     outprf(usrnum);
                     prfmsg(OGETCR,gmpptr->altnam);
                     sndoth();
-                    gmpptr->gold-=(USHORT)gold;
-                    crdusr(usaptr->userid,l2as((LONG)gold),0,0);
-                    shocst("ELW Kyrandia Credited User","GAME CREDITED: %-9s %d Cr.",usaptr->userid,gold);
+                    gmpptr->gold-=gold;
+                    crdusr(usaptr->userid,l2as((long)gold),0,0);
+                    shocst("KYRANDIA","GAME CREDITED: %-9s %d Cr.",usaptr->userid,gold);
                }
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-vhealr(VOID)                       /* healer room specific command handling*/
+int
+vhealr(void)                       /* healer room specific command handling*/
 {
-     SHORT max;
+     int max;
 
      gi_bagthe();
      if (margc > 1 && sameas(margv[0],"offer")) {
@@ -426,19 +352,26 @@ vhealr(VOID)                       /* healer room specific command handling*/
                else {
                     msgutl2(NOHAVE,NOROSE);
                }
-               return(FALSE);
+               return(0);
           }
           prfmsg(NOGOOD);
           outprf(usrnum);
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-gquest(VOID)                       /* brook room specific command handling */
+struct binwrd digwrds[4]={
+     {"dig",NULL},
+     {"hunt",NULL},
+     {"look",NULL},
+     {"search",NULL}
+};
+
+int
+gquest(void)                       /* brook room specific command handling */
 {
-     INT find;
+     int find;
 
      gi_bagthe();
      bagprep();
@@ -450,47 +383,54 @@ gquest(VOID)                       /* brook room specific command handling */
                if ((find=genrdn(2,102)) < 10 && gmpptr->gold < 101) {
                     prfmsg(FNDGOL,find);
                     outprf(usrnum);
-                    gmpptr->gold+=(USHORT)find;
+                    gmpptr->gold+=(unsigned)find;
                }
                else {
                     prfmsg(NOFNDG);
                     outprf(usrnum);
                }
-               return(FALSE);
+               return(0);
           }
      }
      if (drkutl()) {
-          return(FALSE);
+          return(0);
      }
      if (rosutl()) {
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-terrac(VOID)                       /* terrace room specific command handler*/
+int
+terrac(void)                       /* terrace room specific command handler*/
 {
      if (drkutl()) {
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-waterf(VOID)
+int
+waterf(void)
 {
      if (drkutl()) {
-          return(FALSE);
+          return(0);
      }
      if (rosutl()) {
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-gpcone(VOID)
+struct binwrd getwrds[4]={
+     {"get",NULL},
+     {"grab",NULL},
+     {"pick",NULL},
+     {"take",NULL}
+};
+
+int
+gpcone(void)
 {
      gi_bagthe();
      if ((wrdptr=binchk(margv[0],getwrds,4)) != NULL) {
@@ -502,21 +442,29 @@ gpcone(VOID)
                else {
                     msgutl2(PINEC2,PINEC3);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-stumpr(VOID)
+struct binwrd drpwrds[5]={
+     {"drop",NULL},
+     {"insert",NULL},
+     {"put",NULL},
+     {"stick",NULL},
+     {"thrust",NULL}
+};
+
+int
+stumpr(void)
 {
-     INT obj;
+     int obj;
 
      gi_bagthe();
      if ((wrdptr=binchk(margv[0],drpwrds,5)) != NULL) {
           if ((objptr=fgmpobj(margv[1])) != NULL) {
-               obj=(INT)(objptr-gmobjs);
+               obj=(int)(objptr-gmobjs);
                tgmpobj(objno);
                if (gmpptr->level == 5) {
                     if (gmpptr->stumpi == obj) {
@@ -546,20 +494,20 @@ stumpr(VOID)
           else {
                msgutl2(BGEM05,BGEM06);
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-silver(VOID)
+int
+silver(void)
 {
-     INT obj;
+     int obj;
 
      gi_bagthe();
      if (sameas(margv[0],"offer")) {
           if ((objptr=fgmpobj(margv[1])) != NULL) {
-               obj=(INT)(objptr-gmobjs);
+               obj=(int)(objptr-gmobjs);
                tgmpobj(objno);
                if (gmpptr->gemidx < 4
                  && obj == gmpptr->stones[gmpptr->gemidx]) {
@@ -585,19 +533,19 @@ silver(VOID)
           else {
                msgutl2(TRDM05,SILVM5);
           }
-          return(FALSE);
+          return(0);
      }
      if (sameas(margv[0],"pray") || sameas(margv[0],"meditate")) {
           prfmsg(SAPRAY);
           outprf(usrnum);
           sndutl("praying to the Goddess Tashanna.");
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-rubies(VOID)
+int
+rubies(void)
 {
      gi_bagthe();
      if ((wrdptr=binchk(margv[0],getwrds,4)) != NULL) {
@@ -611,19 +559,19 @@ rubies(VOID)
                     ogmptr=gmpptr;
                     hitoth(8);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-druids(VOID)
+int
+druids(void)
 {
-     INT i;
-     static LONG dspells[5]={
+     static long dspells[5]={
           SBD010,SBD018,SBD019,SBD021,SBD030
      };
+     int i;
 
      gi_bagthe();
      if (margc > 2 && sameas(margv[0],"touch") && sameas(margv[1],"orb") &&
@@ -637,31 +585,31 @@ druids(VOID)
           else {
                msgutl2(DRUID2,DRUID1);
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-fthick(VOID)
+int
+fthick(void)
 {
      gi_bagthe();
      bagprep();
      bagwrd("flaming");
      if (margc > 1 && sameas(margv[0],"walk") && sameas(margv[1],"thicket")) {
-          btuxmt(usrnum,SAYOUCH);
+          btuxmt(usrnum,"...Ouch!\r");
           sndutl("burning in the flaming thicket!");
           ogmptr=gmpptr;
           hitoth(10);
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-fearno(VOID)
+int
+fearno(void)
 {
-     CHAR *stg;
+     char *stg;
 
      rstrin();
      stg=getmsg(EGLADE);
@@ -670,19 +618,22 @@ fearno(VOID)
                glvutl();
                msgutl2(FEAR01,FEAR02);
           }
-          return(FALSE);
+          return(0);
      }
      parsin();
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-swrock(VOID)
+extern
+int rockpr;
+
+int
+swrock(void)
 {
      gi_bagthe();
      bagprep();
      if (sameas(margv[0],"pray")) {
-          btuxmt(usrnum, YOURPRAYERHEARD);
+          btuxmt(usrnum,"...Your prayers are heard.\r");
           prf("***\rThe mists around the rock begin to swirl magically!\r");
           sndloc(27);
           rockpr++;
@@ -698,14 +649,14 @@ swrock(VOID)
                else {
                     msgutl2(ROCK02,ROCK01);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-ashtre(VOID)
+int
+ashtre(void)
 {
      gi_bagthe();
      bagprep();
@@ -720,26 +671,26 @@ ashtre(VOID)
                     prfmsg(ASHM02);
                     sndloc(gmpptr->gamloc);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-spring(VOID)
+int
+spring(void)
 {
      if (drkutl()) {
-          return(FALSE);
+          return(0);
      }
      if (rosutl()) {
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-rosutl(VOID)
+int
+rosutl(void)
 {
      if ((wrdptr=binchk(margv[0],getwrds,4)) != NULL) {
           if (margc > 1 && sameas(margv[1],"rose")) {
@@ -750,25 +701,31 @@ rosutl(VOID)
                     pgmpobj(&gmobjs[40],0);
                     msgutl2(GROSE1,GROSE2);
                }
-               return(TRUE);
+               return(1);
           }
      }
-     return(FALSE);
+     return(0);
 }
 
-GBOOL
-magicf(VOID)
+struct binwrd toswrds[3]={
+     {"drop",NULL},
+     {"throw",NULL},
+     {"toss",NULL}
+};
+
+int
+magicf(void)
 {
-     INT var,sloc;
-     static INT scroll,shard;
-     CHAR *stg;
+     int var,sloc;
+     static int scroll,shard;
+     char *stg;
 
      rstrin();
      stg=getmsg(FOUNTI);
      if (sameas(margv[0],stg)) {
-          btuxmt(usrnum, GODDESSBLESSESYOU);
+          btuxmt(usrnum,"...The Goddess blesses you.\r");
           gmpptr->flags|=BLESSD;
-          return(FALSE);
+          return(0);
      }
      parsin();
      gi_bagthe();
@@ -776,7 +733,7 @@ magicf(VOID)
           if ((objptr=fgmpobj(margv[1])) != NULL) {
                if (margc > 3 && sameas(margv[3],"fountain")) {
                     tgmpobj(objno);
-                    var=(INT)(objptr-gmobjs);
+                    var=(int)(objptr-gmobjs);
                     switch (var) {
                     case 32:
                          if (gmpptr->flags&BLESSD) {
@@ -808,18 +765,18 @@ magicf(VOID)
                     default:
                          msgutl2(MAGF02,MAGF03);
                     }
-                    return(FALSE);
+                    return(0);
                }
           }
      }
      if (drkutl()) {
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-hnsrou(VOID)
+int
+hnsrou(void)
 {
      if (margc && sameas(margv[0],"offer")) {
           if (margc > 3 && sameas(margv[1],"heart")
@@ -830,15 +787,15 @@ hnsrou(VOID)
                          gmpptr->othspls|=SBD062;
                          msgutl2(HNSYOU,HNSOTH);
                     }
-                    return(FALSE);
+                    return(0);
                }
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-tashas(VOID)
+int
+tashas(void)
 {
      gi_bagthe();
      if (margc > 1 && sameas(margv[0],"imagine") && sameas(margv[1],"dagger")) {
@@ -849,19 +806,19 @@ tashas(VOID)
           else {
                msgutl2(DAGM02,DAGM01);
           }
-          return(FALSE);
+          return(0);
      }
      bagprep();
      if ((wrdptr=binchk(margv[0],seewrds,3)) != NULL
        && sameas(margv[1],"statue")) {
           msgutl2(DAGM03,DAGM04);
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-refpoo(VOID)
+int
+refpoo(void)
 {
      gi_bagthe();
      bagprep();
@@ -875,18 +832,24 @@ refpoo(VOID)
           else {
                msgutl2(REFM02,REFM01);
           }
-          return(FALSE);
+          return(0);
      }
      if ((wrdptr=binchk(margv[0],seewrds,3)) != NULL && margc > 1
        && sameas(margv[1],"pool")) {
           msgutl2(REFM03,REFM04);
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-panthe(VOID)
+struct binwrd saywrds[3]={
+     {"say",NULL},
+     {"speak",NULL},
+     {"state",NULL}
+};
+
+int
+panthe(void)
 {
      if ((wrdptr=binchk(margv[0],saywrds,3)) != NULL) {
           if (margc == 13 &&
@@ -898,11 +861,11 @@ panthe(VOID)
                if (gmpptr->npobjs < MXPOBS) {
                     pgmpobj(&gmobjs[14],0);
                     msgutl2(PANM00,PANM01);
-                }
+               }
                else {
                     msgutl2(PANM02,PANM01);
                }
-               return(FALSE);
+               return(0);
           }
      }
      gi_bagthe();
@@ -910,16 +873,16 @@ panthe(VOID)
      if ((wrdptr=binchk(margv[0],seewrds,3)) != NULL) {
           if (sameto(margv[1],"symbols") || sameto(margv[1],"pillars")) {
                msgutl2(PANM03,PANM04);
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-portal(VOID)
+int
+portal(void)
 {
-     INT i;
+     int i;
 
      gi_bagthe();
      if (margc > 1 && sameas(margv[0],"enter") && sameto(margv[1],"portal")) {
@@ -930,13 +893,16 @@ portal(VOID)
           outprf(usrnum);
           prfmsg(OEPORT,gmpptr->altnam,kheshe(gmpptr));
           sndoth();
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-waller(VOID)
+extern
+int sesame;
+
+int
+waller(void)
 {
      gi_bagthe();
      bagprep();
@@ -952,20 +918,20 @@ waller(VOID)
           else {
                msgutl2(WALM01,WALM02);
           }
-          return(FALSE);
+          return(0);
      }
      if (sameas(margv[0],"chant") || sameas(margv[1],"opensesame")) {
           sesame=1;
           msgutl2(WALM03,WALM04);
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-slotma(VOID)
+int
+slotma(void)
 {
-     INT objidx;
+     int objidx;
 
      gi_bagthe();
      bagprep();
@@ -983,14 +949,14 @@ slotma(VOID)
                else {
                     msgutl2(SLOT03,SLOT04);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-mistyr(VOID)
+int
+mistyr(void)
 {
      gi_bagthe();
      if (sameas(margv[0],"touch") || sameas(margv[0],"get")) {
@@ -999,7 +965,7 @@ mistyr(VOID)
                outprf(usrnum);
                remvgp(gmpptr,"vanished in a bright blue flash");
                entrgp(34,gmpptr,"appeared in a bright blue flash");
-               return(FALSE);
+               return(0);
           }
      }
      if (sameas(margv[0],"think") || sameas(margv[0],"concentrate")
@@ -1012,7 +978,7 @@ mistyr(VOID)
                else {
                     msgutl2(MISM03,MISM02);
                }
-               return(FALSE);
+               return(0);
           }
      }
      bagprep();
@@ -1024,14 +990,14 @@ mistyr(VOID)
                     glvutl();
                     msgutl2(MISM04,MISM05);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-sanman(VOID)
+int
+sanman(void)
 {
      gi_bagthe();
      bagprep();
@@ -1044,14 +1010,14 @@ sanman(VOID)
                else {
                     msgutl2(SANM02,SANM01);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-tulips(VOID)
+int
+tulips(void)
 {
      gi_bagthe();
      if ((wrdptr=binchk(margv[0],getwrds,4)) != NULL
@@ -1063,13 +1029,13 @@ tulips(VOID)
           else {
                msgutl2(TULM02,TULM01);
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-crystt(VOID)
+int
+crystt(void)
 {
      gi_bagthe();
      bagprep();
@@ -1080,14 +1046,14 @@ crystt(VOID)
                     glvutl();
                     msgutl2(CTREM0,CTREM1);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-rainbo(VOID)
+int
+rainbo(void)
 {
      gi_bagthe();
      if (sameas(margv[0],"break")) {
@@ -1101,14 +1067,14 @@ rainbo(VOID)
                     pgmpobj(&gmobjs[29],0);
                     gmpptr->flags|=GOTKYG;
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-sunshi(VOID)
+int
+sunshi(void)
 {
      gi_bagthe();
      bagprep();
@@ -1119,12 +1085,12 @@ sunshi(VOID)
                     tgmpobj(objno);
                     pgmpobj(&gmobjs[26],0);
                     msgutl2(SUNM00,SUNM01);
-                    return(FALSE);
+                    return(0);
                }
           }
           if (sameas(margv[1],"zennyra")) {
                msgutl2(SUNM02,SUNM01);
-               return(FALSE);
+               return(0);
           }
      }
      if (sameas(margv[0],"offer")) {
@@ -1134,14 +1100,14 @@ sunshi(VOID)
                     glvutl();
                     msgutl2(SUNM03,SUNM04);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-demong(VOID)
+int
+demong(void)
 {
      gi_bagthe();
      bagprep();
@@ -1153,15 +1119,15 @@ demong(VOID)
                     outprf(usrnum);
                     remvgp(gmpptr,"vanished through the demon gate");
                     entrgp(219,gmpptr,"appeared in a column of blue flame");
-                    return(FALSE);
+                    return(0);
                }
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-bodyma(VOID)
+int
+bodyma(void)
 {
      gi_bagthe();
      bagwrd("across");
@@ -1184,14 +1150,14 @@ bodyma(VOID)
                     ogmptr=gmpptr;
                     hitoth(100);
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-mindma(VOID)
+int
+mindma(void)
 {
      if (sameas(margv[0],"answer") && sameas(margv[1],"time")) {
           if (chklvl(14)) {
@@ -1204,13 +1170,13 @@ mindma(VOID)
                pgmpobj(&gmobjs[17],0);
                glvutl();
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-heartm(VOID)
+int
+heartm(void)
 {
      bagprep();
      if (margc == 3 && sameas(margv[0],"offer") && sameas(margv[1],"heart")) {
@@ -1225,14 +1191,14 @@ heartm(VOID)
                     pgmpobj(&gmobjs[15],0);
                     glvutl();
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-soulma(VOID)
+int
+soulma(void)
 {
      if (sameas(margv[0],"ignore") && sameas(margv[1],"time")) {
           if (chklvl(16)) {
@@ -1245,13 +1211,13 @@ soulma(VOID)
                pgmpobj(&gmobjs[39],0);
                glvutl();
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-devote(VOID)
+int
+devote(void)
 {
      if (sameas(margv[0],"devote")) {
           if (chklvl(17)) {
@@ -1263,13 +1229,13 @@ devote(VOID)
                     msgutl2(DEVM03,DEVM04);
                }
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-truthy(VOID)
+int
+truthy(void)
 {
      gi_bagthe();
      if (sameas(margv[0],"seek") && sameas(margv[1],"truth")) {
@@ -1285,25 +1251,25 @@ truthy(VOID)
                     glvutl();
                }
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-fouris(VOID)
+int
+fouris(void)
 {
      if ((objptr=fgmpobj("broach")) == NULL) {
-          return(FALSE);
+          return(0);
      }
      if ((objptr=fgmpobj("pendant")) == NULL) {
-          return(FALSE);
+          return(0);
      }
      if ((objptr=fgmpobj("locket")) == NULL) {
-          return(FALSE);
+          return(0);
      }
      if ((objptr=fgmpobj("ring")) == NULL) {
-          return(FALSE);
+          return(0);
      }
      fgmpobj("broach");
      tgmpobj(objno);
@@ -1313,11 +1279,11 @@ fouris(VOID)
      tgmpobj(objno);
      fgmpobj("ring");
      tgmpobj(objno);
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-singer(VOID)
+int
+singer(void)
 {
      if (sameas(margv[0],"sing")
        || sameas(margv[0],"hum") || sameas(margv[0],"whistle")) {
@@ -1325,26 +1291,26 @@ singer(VOID)
                msgutl2(LEVL19,LVL9M1);
                glvutl();
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-forgtr(VOID)
+int
+forgtr(void)
 {
      if (sameas(margv[0],"forget")) {
           if (chklvl(20)) {
                msgutl2(LEVL20,LVL9M1);
                glvutl();
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-oflove(VOID)
+int
+oflove(void)
 {
      if (sameas(margv[0],"offer") &&
        (sameas(margv[1],"love") || sameas(margv[2],"love"))) {
@@ -1352,13 +1318,13 @@ oflove(VOID)
                msgutl2(LEVL22,LVL9M1);
                glvutl();
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-believ(VOID)
+int
+believ(void)
 {
      if (sameas(margv[0],"believe") && sameas(margv[1],"in")
        && sameas(margv[2],"magic")) {
@@ -1366,28 +1332,28 @@ believ(VOID)
                msgutl2(LEVL21,LVL9M1);
                glvutl();
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-philos(VOID)
+int
+philos(void)
 {
      if (sameas(margv[0],"wonder") || sameas(margv[0],"consider")) {
           if (chklvl(23)) {
                msgutl2(LEVL23,LVL9M1);
                glvutl();
           }
-          return(FALSE);
+          return(0);
      }
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-fanbel(VOID)
+int
+fanbel(void)
 {
-     CHAR *stg;
+     char *stg;
 
      rstrin();
      stg=getmsg(BELINF);
@@ -1396,52 +1362,55 @@ fanbel(VOID)
                msgutl2(LEVL24,LVL9M1);
                glvutl();
           }
-          return(FALSE);
+          return(0);
      }
      parsin();
-     return(TRUE);
+     return(1);
 }
 
-GBOOL
-wingam(VOID)
+extern
+int zloc;
+
+int
+wingam(void)
 {
-     CHAR *stg;
+     char *stg;
      if (sameas(margv[0],"answer") && zloc == 302) {
           rstrin();
           stg=getmsg(RIDDLE);
           if (sameas(stg,margv[1])) {
                if (chklvl(25)) {
-                    shocst("ELW Kyrandia Winner!","%s COMPLETED KYRANDIA!",usaptr->userid);
+                    shocst("KYRANDIA","%s COMPLETED KYRANDIA!",usaptr->userid);
                     msgutl2(YOUWIN,SHEWON);
                     glvutl();
                }
-               return(FALSE);
+               return(0);
           }
      }
-     return(TRUE);
+     return(1);
 }
 
-static GBOOL
-drkutl(VOID)
+STATIC int
+drkutl(void)
 {
      gi_bagthe();
      if (margc && sameas(margv[0],"drink") && sameas(margv[1],"water")) {
           msgutl2(DRINK0,DRINK1);
-          return(TRUE);
+          return(1);
      }
-     return(FALSE);
+     return(0);
 }
 
-static GBOOL
-chklvl(
-INT level)
+STATIC int
+chklvl(level)
+int level;
 {
      if (gmpptr->level == (level-1)) {
           if (!hasmkey(KYRKEY)) {
                msgutl2(NPAY00,NPAY01);
-               return(FALSE);
+               return(0);
           }
-          return(TRUE);
+          return(1);
      }
      if (gmpptr->level >= level) {
           msgutl2(LVLM00,LVLM01);
@@ -1449,14 +1418,16 @@ INT level)
      else {
           msgutl2(LVLM02,LVLM03);
      }
-     return(FALSE);
+     return(0);
 }
 
-static VOID
-glvutl(VOID)
+STATIC void
+glvutl(void)
 {
      gmpptr->level++;
      gmpptr->nmpdes++;
      gmpptr->hitpts+=4;
      gmpptr->spts+=2;
 }
+
+

@@ -1,0 +1,28 @@
+; GALKYR.MDF
+
+Module Name: Kyrandia
+
+Developer: Galacticomm
+
+Requires:
+Replaces:
+
+Install:
+
+Online user manual: GALKYR.DOC
+
+DLLs: GALKYR
+MSGs: GALKYRM,GALKYRL,GALKYRS
+
+Btrieve page size: 512
+Btrieve files:     1
+
+Cleanup:
+
+Event-1:
+Event-2:
+Event-3:
+Event-4:
+
+Add-On Utility:
+

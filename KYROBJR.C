@@ -1,72 +1,34 @@
-/*****************************************************************************
- *                                                                           *
- *   KYRANDIA, Fantasy-world of Legends                     Version 7.20     *
- *                                                                           *
- *   KYROBJR.C (KOBJROUS.C) - Item routines and vector handling              *
- *                                                                           *
- *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88     *
- *                                    6.00 Converstion - E. Bush 3/12/92     *
- *                 (v7.1) Worldgroup 3.2 Conversion - R. Hadsall 4/24/2021   *
- *                   (v7.2) Major BBS 10 Conversion - R. Hadsall 4/18/2023   *
- *                                                                           *
- * Copyright (C) 1988-2024 Rick Hadsall.  All Rights Reserved.               *
- *                                                                           *
- * This program is free software: you can redistribute it and/or modify      *
- * it under the terms of the GNU Affero General Public License as published  *
- * by the Free Software Foundation, either version 3 of the License, or      *
- * (at your option) any later version.                                       *
- *                                                                           *
- * This program is distributed in the hope that it will be useful,           *
- * but WITHOUT ANY WARRANTY; without even the implied warranty of            *
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the              *
- * GNU Affero General Public License for more details.                       *
- *                                                                           *
- * You should have received a copy of the GNU Affero General Public License  *
- * along with this program. If not, see <https://www.gnu.org/licenses/>.     *
- *                                                                           *
- * Additional Terms for Contributors:                                        *
- * 1. By contributing to this project, you agree to assign all right, title, *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies.                              *
- * 2. You grant Rick Hadsall and Elwynor Technologies a non-exclusive,       *
- *    royalty-free, worldwide license to use, reproduce, prepare derivative  *
- *    works of, publicly display, publicly perform, sublicense, and          *
- *    distribute your contributions                                          *
- * 3. You represent that you have the legal right to make your contributions *
- *    and that the contributions do not infringe any third-party rights.     *
- * 4. Rick Hadsall and Elwynor Technologies are not obligated to incorporate *
- *    any contributions into the project.                                    *
- * 5. This project is licensed under the AGPL v3, and any derivative works   *
- *    must also be licensed under the AGPL v3.                               *
- * 6. If you create an entirely new project (a fork) based on this work, it  *
- *    must also be licensed under the AGPL v3, you assign all right, title,  *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies, and you must include these   *
- *    additional terms in your project's LICENSE file(s).                    *
- *                                                                           *
- * By contributing to this project, you agree to these terms.                *
- *                                                                           *
- *****************************************************************************/
+/***************************************************************************
+ *                                                                         *
+ *   KYRANDIA, Fantasy-world of Legends                     Version 7.00   *
+ *                                                                         *
+ *   Copyright (C) 1988-1992 GALACTICOMM, Inc.    All Rights Reserved.     *
+ *                                                                         *
+ *   KYROBJR.C (KOBJROUS.C) - Item routines and vector handling            *
+ *                                                                         *
+ *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88   *
+ *                                                                         *
+ ***************************************************************************/
 
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "mstkyrm.h"
+#include "galkyrm.h"
 #undef LEVEL6
-#include "mstkyrl.h"
+#include "galkyrl.h"
 
-static VOID nohutl(VOID);
+STATIC void nohutl(void);
 
-VOID
-youmsg(                            /* send message to current user         */
-INT msgnum)
+void
+youmsg(msgnum)                     /* send message to current user         */
+int msgnum;
 {
      prfmsg(msgnum);
      outprf(usrnum);
 }
 
-VOID
-rubber(VOID)                       /* rubbing an item command handling     */
+void
+rubber(void)                       /* rubbing an item command handling     */
 {
      gi_bagthe();
      if (margc == 1) {
@@ -87,8 +49,8 @@ rubber(VOID)                       /* rubbing an item command handling     */
      }
 }
 
-VOID
-thinkr(VOID)                       /* thinking of an item command handling */
+void
+thinkr(void)                       /* thinking of an item command handling */
 {
      bagprep();
      if (margc > 2 && (objptr=fgmpobj("amulet")) != NULL) {
@@ -119,8 +81,8 @@ thinkr(VOID)                       /* thinking of an item command handling */
      }
 }
 
-VOID
-aimer(VOID)                        /* aiming a item command handling       */
+void
+aimer(void)                        /* aiming a item command handling       */
 {
      gi_bagthe();
      if (margc == 1) {
@@ -155,8 +117,8 @@ aimer(VOID)                        /* aiming a item command handling       */
      }
 }
 
-VOID
-drinkr(VOID)                       /* drinking something command handling  */
+void
+drinkr(void)                       /* drinking something command handling  */
 {
      gi_bagthe();
      if (margc == 1) {
@@ -180,9 +142,10 @@ drinkr(VOID)                       /* drinking something command handling  */
      }
 }
 
-static VOID
-nohutl(VOID)                       /* doing something to non-existant item */
+STATIC void
+nohutl(void)                       /* doing something to non-existant item */
 {
      youmsg(OBJM09);
      sndutl("having wild dreams.");
 }
+

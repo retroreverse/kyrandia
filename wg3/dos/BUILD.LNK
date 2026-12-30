@@ -1,0 +1,18 @@
+C0WGDLL.OBJ +
+kyraloc +
+kyrandia +
+kyranim +
+kyrcmds +
+kyrlocs +
+kyrobjr +
+kyrobjs +
+kyrprot +
+kyrrous +
+kyrspel +
+kyrsysp +
+kyrutil +
+gamutils
+GALKYR.DLL
+GALKYR.MAP
+PHAPI GALENTL WGSERVER GALGSBL /m /n /s /Twd
+NODEF.DEF

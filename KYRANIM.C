@@ -1,102 +1,69 @@
-/*****************************************************************************
- *                                                                           *
- *   KYRANDIA, Fantasy-world of Legends                     Version 7.20     *
- *                                                                           *
- *   KYRANIM.C (ANIMATOR.C) - Creature animation routines and timers         *
- *                                                                           *
- *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88     *
- *                                      6.0 Conversion - E. Bush 3/12/92     *
- *                 (v7.1) Worldgroup 3.2 Conversion - R. Hadsall 4/24/2021   * 
- *                   (v7.2) Major BBS 10 Conversion - R. Hadsall 4/18/2023   *
- *                                                                           *
- * Copyright (C) 1988-2024 Rick Hadsall.  All Rights Reserved.               *
- *                                                                           *
- * This program is free software: you can redistribute it and/or modify      *
- * it under the terms of the GNU Affero General Public License as published  *
- * by the Free Software Foundation, either version 3 of the License, or      *
- * (at your option) any later version.                                       *
- *                                                                           *
- * This program is distributed in the hope that it will be useful,           *
- * but WITHOUT ANY WARRANTY; without even the implied warranty of            *
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the              *
- * GNU Affero General Public License for more details.                       *
- *                                                                           *
- * You should have received a copy of the GNU Affero General Public License  *
- * along with this program. If not, see <https://www.gnu.org/licenses/>.     *
- *                                                                           *
- * Additional Terms for Contributors:                                        *
- * 1. By contributing to this project, you agree to assign all right, title, *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies.                              *
- * 2. You grant Rick Hadsall and Elwynor Technologies a non-exclusive,       *
- *    royalty-free, worldwide license to use, reproduce, prepare derivative  *
- *    works of, publicly display, publicly perform, sublicense, and          *
- *    distribute your contributions                                          *
- * 3. You represent that you have the legal right to make your contributions *
- *    and that the contributions do not infringe any third-party rights.     *
- * 4. Rick Hadsall and Elwynor Technologies are not obligated to incorporate *
- *    any contributions into the project.                                    *
- * 5. This project is licensed under the AGPL v3, and any derivative works   *
- *    must also be licensed under the AGPL v3.                               *
- * 6. If you create an entirely new project (a fork) based on this work, it  *
- *    must also be licensed under the AGPL v3, you assign all right, title,  *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies, and you must include these   *
- *    additional terms in your project's LICENSE file(s).                    *
- *                                                                           *
- * By contributing to this project, you agree to these terms.                *
- *                                                                           *
- *****************************************************************************/
+/***************************************************************************
+ *                                                                         *
+ *   KYRANDIA, Fantasy-world of Legends                     Version 7.00   *
+ *                                                                         *
+ *   Copyright (C) 1988-1992 GALACTICOMM, Inc.    All Rights Reserved.     *
+ *                                                                         *
+ *   KYRANIM.C (ANIMATOR.C) - Creature animation routines and timers       *
+ *                                                                         *
+ *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88   *
+ *                                      6.0 Conversion - E. Bush 3/12/92   *
+ ***************************************************************************/
 
 #include "gcomm.h"
 #include "majorbbs.h"
-#include "mstkyrm.h"
+#include "galkyrm.h"
 #include "kyrandia.h"
 
-static struct gmplyr *rndlgp(INT);
-static GBOOL zarfood(VOID);
-static VOID rmvzar(INT);
-static VOID pzinlc(INT,INT);
-static VOID dthbyz(VOID);
-static VOID dryads(VOID);
-static VOID elves(VOID);
-static VOID browns(VOID);
-static VOID gemakr(VOID);
-static VOID zarapp(VOID);
+STATIC struct gmplyr *rndlgp(int loc);
+STATIC int zarfood(void);
+STATIC void rmvzar(int msgno);
+STATIC void pzinlc(int loc,int msgno);
+STATIC void dthbyz(void);
+STATIC void dryads(void);
+STATIC void elves(void);
+STATIC void browns(void);
+STATIC void gemakr(void);
+STATIC void zarapp(void);
 
-INT dloc=0;                   /* dryad's current location number           */
+int dloc=0;                   /* dryad's current location number           */
 struct gamloc *dryloc;        /* pointer to dryad's current location       */
-INT bpath[40]={               /* path of movement for the brownie          */
+int bpath[40]={               /* path of movement for the brownie          */
      71,144,66,29,82,96,136,31,114,134,
      67,52,103,53,43,150,137,18,0,129,
      168,77,133,92,61,101,73,99,69,111,
      45,132,3,2,55,60,160,48,70,112
 };
+int bpidx=0;                  /* current path index for the brownie        */
+int bloc=0;                   /* brownie's current location number         */
 
-INT sesame;
-INT chantd;
-INT rockpr;
-INT bpidx=0;                  /* current path index for the brownie        */
-INT bloc=0;                   /* brownie's current location number         */
-INT zloc=0;                   /* Zar's current location number             */
-INT zstat=0;                  /* Zar's current status  (sleep,move,fly)    */
-INT zattck=0;                 /* Zar's next form of attack (bite,etc.)     */
-INT ngpszl=0;                 /* number of players in Zar's cur. location  */
+#define ZARHOM  302           /* Zar's "home" location number              */
+int zloc=0;                   /* Zar's current location number             */
 struct gamloc *zarloc;        /* pointer to Zar's current location         */
+int zstat=0;                  /* Zar's current status  (sleep,move,fly)    */
+int zattck=0;                 /* Zar's next form of attack (bite,etc.)     */
+int ngpszl=0;                 /* number of players in Zar's cur. location  */
+#define BITE    0             /* Zar's next attack will be to bite player  */
+#define BREATH  1             /* Zar's next attack will be to breath on gp */
+#define CLAW    2             /* Zar's next attack will be to claw player  */
+#define LIGHTN  3             /* Zar's next attack will be to lightning gp */
 
+int sesame;
+int chantd;
+int rockpr;
 
-VOID
-inianm(VOID)
+void
+inianm(void)
 {
      pzinlc(ZARHOM,HLPFAN);
      rtkick(30,animat);
 }
 
-static struct gmplyr *
-rndlgp(                            /* find a player at specified location  */
-INT loc)
+STATIC struct gmplyr *
+rndlgp(loc)                        /* find a player at specified location  */
+int loc;
 {
-     INT i;
+     int i;
      struct gmplyr *jnkgp;
 
      for (jnkgp=gmparr,i=0 ; i < nterms ; jnkgp++,i++) {
@@ -107,10 +74,10 @@ INT loc)
      return(NULL);
 }
 
-VOID
-animat(VOID)                       /* rtkick main animation handler        */
+void
+animat(void)                       /* rtkick main animation handler        */
 {
-     static INT var;
+     static int var;
 
      setmbk(kmb);
      chkzar();
@@ -151,10 +118,10 @@ animat(VOID)                       /* rtkick main animation handler        */
      rtkick(15,animat);
 }
 
-VOID
-chkzar(VOID)                       /* manage Zar's activities              */
+void
+chkzar(void)                       /* manage Zar's activities              */
 {
-     static INT zarctr=0;
+     static int zarctr=0;
 
      if (zarctr > 24) {
           rmvzar(ZMSG00);
@@ -173,8 +140,8 @@ chkzar(VOID)                       /* manage Zar's activities              */
      zarctr++;
 }
 
-VOID
-zaritm(VOID)                       /* handle using a dragonstaff           */
+void
+zaritm(void)                       /* handle using a dragonstaff           */
 {
      sndutl("rubbing %s dragonstaff!");
      if (zloc == gmpptr->gamloc) {
@@ -198,19 +165,19 @@ zaritm(VOID)                       /* handle using a dragonstaff           */
      }
 }
 
-static GBOOL
-zarfood(VOID)                      /* attack users in Zar's room           */
+STATIC int
+zarfood(void)                      /* attack users in Zar's room           */
 {
      if (ngpslc(zloc)) {
           dthbyz();
-          return(TRUE);
+          return(1);
      }
-     return(FALSE);
+     return(0);
 }
 
-static VOID
-rmvzar(                            /* remove Zar from a room               */
-INT msgno)
+STATIC void
+rmvzar(msgno)                      /* remove Zar from a room               */
+int msgno;
 {
      if ((objptr=fndlobj(zarloc,"dragon")) == NULL) {
           catastro("KYRANDIA ERROR: ZAR ON LOOSE");
@@ -220,12 +187,11 @@ INT msgno)
      sndloc(zloc);
 }
 
-static VOID
-pzinlc(                            /* pur Zar in a room                    */
-INT loc,
-INT msgno)
+STATIC void
+pzinlc(loc,msgno)                  /* pur Zar in a room                    */
+int loc,msgno;
 {
-     INT retdry=0;
+     int retdry=0;
 
      if ((objptr=fndlobj(&gmlocs[loc],"dryad")) == NULL) {
      }
@@ -266,10 +232,10 @@ INT msgno)
      sndloc(loc);
 }
 
-static VOID
-dthbyz(VOID)                       /* attack each user in a different way  */
+STATIC void
+dthbyz(void)                       /* attack each user in a different way  */
 {
-     INT i;
+     int i;
 
      prfmsg(ZMSG02);
      sndloc(zloc);
@@ -322,10 +288,10 @@ dthbyz(VOID)                       /* attack each user in a different way  */
      }
 }
 
-static VOID
-dryads(VOID)                       /* have the dryads do something         */
+STATIC void
+dryads(void)                       /* have the dryads do something         */
 {
-     INT drnd;
+     int drnd;
 
      if ((objptr=fndlobj(&gmlocs[dloc],"dryad")) == NULL) {
           catastro("KYRANDIA ERROR: DRYAD ON LOOSE");
@@ -348,17 +314,15 @@ dryads(VOID)                       /* have the dryads do something         */
      }
 }
 
-static VOID
-elves(VOID)                        /* have the elves do something          */
+STATIC void
+elves(void)                        /* have the elves do something          */
 {
-     INT gold;
-     INT eloc;
-     static INT erand;
-     static INT ehidx;
-     static INT hints[10]={
+     static hints[10]={
           EHINT0,EHINT1,EHINT2,EHINT3,EHINT4,
           EHINT5,EHINT6,EHINT7,EHINT8,EHINT9
      };
+     static int erand,ehidx;
+     int gold,eloc;
 
      eloc=genrdn(12,168);
      if ((gmpptr=rndlgp(eloc)) != NULL) {
@@ -366,7 +330,7 @@ elves(VOID)                        /* have the elves do something          */
           sndloc(eloc);
           if (erand) {
                gold=genrdn(2,11);
-               gmpptr->gold+=(SHORT)gold;
+               gmpptr->gold+=gold;
                prfmsg(EMSG01,gold);
                outprf(gmpptr->modno);
                prfmsg(EMSG02,gmpptr->altnam,gold);
@@ -389,8 +353,8 @@ elves(VOID)                        /* have the elves do something          */
      }
 }
 
-static VOID
-browns(VOID)                       /* have the brownies do something       */
+STATIC void
+browns(void)                       /* have the brownies do something       */
 {
      if (bpidx > 39) {
           bpidx=0;
@@ -425,12 +389,11 @@ browns(VOID)                       /* have the brownies do something       */
      bpidx++;
 }
 
-static VOID
-gemakr(VOID)                       /* place a gem in a random location     */
+STATIC void
+gemakr(void)                       /* place a gem in a random location     */
 {
-     INT floc;
-     INT gemno;
-     static INT gemctr;
+     static int gemctr;
+     int floc,gemno;
 
      floc=genrdn(44,168);     /* forest locations */
      oglptr=&gmlocs[floc];
@@ -449,12 +412,13 @@ gemakr(VOID)                       /* place a gem in a random location     */
      }
 }
 
-static VOID
-zarapp(VOID)                       /* send a zar sighted warning message   */
+STATIC void
+zarapp(void)                       /* send a zar sighted warning message   */
 {
-     INT i;
+     int i;
 
      i=genrdn(0,168);
      prfmsg(ZARABO);
      sndloc(i);
 }
+

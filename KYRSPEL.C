@@ -1,139 +1,1150 @@
-/*****************************************************************************
- *                                                                           *
- *   KYRANDIA, Fantasy-world of Legends                     Version 7.20     *
- *                                                                           *
- *   KYRSPEL.C (KSPELLS.C) - Magic utils, spell routines, and spell timers   *
- *                                                                           *
- *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88     *
- *                                    6.00 Converstion - E. Bush 3/12/92     *
- *                 (v7.1) Worldgroup 3.2 Conversion - R. Hadsall 4/24/2021   *
- *                   (v7.2) Major BBS 10 Conversion - R. Hadsall 4/18/2023   *
- *                                                                           *
- * Copyright (C) 1988-2024 Rick Hadsall.  All Rights Reserved.               *
- *                                                                           *
- * This program is free software: you can redistribute it and/or modify      *
- * it under the terms of the GNU Affero General Public License as published  *
- * by the Free Software Foundation, either version 3 of the License, or      *
- * (at your option) any later version.                                       *
- *                                                                           *
- * This program is distributed in the hope that it will be useful,           *
- * but WITHOUT ANY WARRANTY; without even the implied warranty of            *
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the              *
- * GNU Affero General Public License for more details.                       *
- *                                                                           *
- * You should have received a copy of the GNU Affero General Public License  *
- * along with this program. If not, see <https://www.gnu.org/licenses/>.     *
- *                                                                           *
- * Additional Terms for Contributors:                                        *
- * 1. By contributing to this project, you agree to assign all right, title, *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies.                              *
- * 2. You grant Rick Hadsall and Elwynor Technologies a non-exclusive,       *
- *    royalty-free, worldwide license to use, reproduce, prepare derivative  *
- *    works of, publicly display, publicly perform, sublicense, and          *
- *    distribute your contributions                                          *
- * 3. You represent that you have the legal right to make your contributions *
- *    and that the contributions do not infringe any third-party rights.     *
- * 4. Rick Hadsall and Elwynor Technologies are not obligated to incorporate *
- *    any contributions into the project.                                    *
- * 5. This project is licensed under the AGPL v3, and any derivative works   *
- *    must also be licensed under the AGPL v3.                               *
- * 6. If you create an entirely new project (a fork) based on this work, it  *
- *    must also be licensed under the AGPL v3, you assign all right, title,  *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies, and you must include these   *
- *    additional terms in your project's LICENSE file(s).                    *
- *                                                                           *
- * By contributing to this project, you agree to these terms.                *
- *                                                                           *
- *****************************************************************************/
+/***************************************************************************
+ *                                                                         *
+ *   KYRANDIA, Fantasy-world of Legends                     Version 7.00   *
+ *                                                                         *
+ *   Copyright (C) 1988-1992 GALACTICOMM, Inc.    All Rights Reserved.     *
+ *                                                                         *
+ *   KYRSPEL.C (KSPELLS.C) - Magic utils, spell routines, and spell timers *
+ *                                                                         *
+ *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88   *
+ *                                                                         *
+ ***************************************************************************/
 
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "mstkyrm.h"
+#include "galkyrm.h"
 #include "kyrspls.h"
 
-static GBOOL chkstf(VOID);
-static VOID chgbod(CHAR *,CHAR *,LONG,INT);
-static VOID striker(INT,INT,INT,INT);
-static VOID msgutl3(INT,INT,INT);
-static VOID masshitr(INT,INT,INT,INT,INT,INT,INT);
-static VOID spl001(VOID);
-static VOID spl002(VOID);
-static VOID spl003(VOID);
-static VOID spl004(VOID);
-static VOID spl005(VOID);
-static VOID spl006(VOID);
-static VOID spl007(VOID);
-static VOID spl008(VOID);
-static VOID spl009(VOID);
-static VOID spl010(VOID);
-static VOID spl011(VOID);
-static VOID spl012(VOID);
-static VOID spl013(VOID);
-static VOID spl014(VOID);
-static VOID spl015(VOID);
-static VOID spl016(VOID);
-static VOID spl017(VOID);
-static VOID spl018(VOID);
-static VOID spl019(VOID);
-static VOID spl020(VOID);
-static VOID spl021(VOID);
-static VOID spl022(VOID);
-static VOID spl023(VOID);
-static VOID spl024(VOID);
-static VOID spl025(VOID);
-static VOID spl026(VOID);
-static VOID spl027(VOID);
-static VOID spl028(VOID);
-static VOID spl029(VOID);
-static VOID spl030(VOID);
-static VOID spl031(VOID);
-static VOID spl032(VOID);
-static VOID spl033(VOID);
-static VOID spl034(VOID);
-static VOID spl035(VOID);
-static VOID spl036(VOID);
-static VOID spl037(VOID);
-static VOID spl038(VOID);
-static VOID spl039(VOID);
-static VOID spl040(VOID);
-static VOID spl041(VOID);
-static VOID spl042(VOID);
-static VOID spl043(VOID);
-static VOID spl044(VOID);
-static VOID spl045(VOID);
-static VOID spl046(VOID);
-static VOID spl047(VOID);
-static VOID spl048(VOID);
-static VOID spl049(VOID);
-static VOID spl050(VOID);
-static VOID spl051(VOID);
-static VOID spl052(VOID);
-static VOID spl053(VOID);
-static VOID spl054(VOID);
-static VOID spl055(VOID);
-static VOID spl056(VOID);
-static VOID spl057(VOID);
-static VOID spl058(VOID);
-static VOID spl059(VOID);
-static VOID spl060(VOID);
-static VOID spl061(VOID);
-static VOID spl062(VOID);
-static VOID spl063(VOID);
-static VOID spl064(VOID);
-static VOID spl065(VOID);
-static VOID spl066(VOID);
-static VOID spl067(VOID);
-static struct spell *fsbspl(CHAR *,struct spell [],INT);
-static VOID fnkysnd(VOID);
-static struct spell *splchk(CHAR *);
-static VOID rmvspl(struct gmplyr *,INT);
-static VOID addspl(struct gmplyr *,struct spell *);
-static VOID shwsutl(struct gmplyr *);
-static VOID memutl(struct spell *);
-static VOID sndnoth(INT);
+STATIC int chkstf(void);
+STATIC void chgbod(char *altnam,char *attnam,long flag,int duration);
+STATIC void striker(int damage,int pro,int mcylvl,int fstmsg);
+STATIC void msgutl3(int yourmsg,int hismsg,int othmsg);
+STATIC void masshitr(int damage,int pro,int hitmsg,int othmsg,int promsg,
+         int hitslf,int mcylvl);
+STATIC void spl001(void);
+STATIC void spl002(void);
+STATIC void spl003(void);
+STATIC void spl004(void);
+STATIC void spl005(void);
+STATIC void spl006(void);
+STATIC void spl007(void);
+STATIC void spl008(void);
+STATIC void spl009(void);
+STATIC void spl010(void);
+STATIC void spl011(void);
+STATIC void spl012(void);
+STATIC void spl013(void);
+STATIC void spl014(void);
+STATIC void spl015(void);
+STATIC void spl016(void);
+STATIC void spl017(void);
+STATIC void spl018(void);
+STATIC void spl019(void);
+STATIC void spl020(void);
+STATIC void spl021(void);
+STATIC void spl022(void);
+STATIC void spl023(void);
+STATIC void spl024(void);
+STATIC void spl025(void);
+STATIC void spl026(void);
+STATIC void spl027(void);
+STATIC void spl028(void);
+STATIC void spl029(void);
+STATIC void spl030(void);
+STATIC void spl031(void);
+STATIC void spl032(void);
+STATIC void spl033(void);
+STATIC void spl034(void);
+STATIC void spl035(void);
+STATIC void spl036(void);
+STATIC void spl037(void);
+STATIC void spl038(void);
+STATIC void spl039(void);
+STATIC void spl040(void);
+STATIC void spl041(void);
+STATIC void spl042(void);
+STATIC void spl043(void);
+STATIC void spl044(void);
+STATIC void spl045(void);
+STATIC void spl046(void);
+STATIC void spl047(void);
+STATIC void spl048(void);
+STATIC void spl049(void);
+STATIC void spl050(void);
+STATIC void spl051(void);
+STATIC void spl052(void);
+STATIC void spl053(void);
+STATIC void spl054(void);
+STATIC void spl055(void);
+STATIC void spl056(void);
+STATIC void spl057(void);
+STATIC void spl058(void);
+STATIC void spl059(void);
+STATIC void spl060(void);
+STATIC void spl061(void);
+STATIC void spl062(void);
+STATIC void spl063(void);
+STATIC void spl064(void);
+STATIC void spl065(void);
+STATIC void spl066(void);
+STATIC void spl067(void);
+STATIC struct spell *fsbspl(char *stgptr,struct spell table[],int length);
+STATIC void fnkysnd(void);
+STATIC struct spell *splchk(char *stg);
+STATIC void rmvspl(struct gmplyr *gp,int spell);
+STATIC void addspl(struct gmplyr *gp,struct spell *spell);
+STATIC void shwsutl(struct gmplyr *gp);
+STATIC void memutl(struct spell *sptr);
+STATIC void sndnoth(int loc);
+
+static
+int splno;                         /* index number of spell in array  */
+
+void
+insrtk(void)                       /* initiate spell based real time stuff */
+{
+     rtkick(30,splrtk);
+}
+
+void
+splrtk(void)                       /* spell based real time event handler  */
+{
+     int i,j,p;
+
+     setmbk(kmb);
+     for (gmpptr=gmparr,i=0 ; i < nterms ; gmpptr++,i++) {
+          p=0;
+          gmpptr->macros=0;
+          if (gmpptr->gamloc != -1) {
+               if (gmpptr->spts < (2*gmpptr->level)-1) {
+                    gmpptr->spts+=2;
+               }
+               else {
+                    gmpptr->spts=2*gmpptr->level;
+               }
+               for (j=0 ; j < NCHARM ; j++) {
+                    if (gmpptr->charms[j]) {
+                         if (--(gmpptr->charms[j]) ==  0) {
+                              clrprf();
+                              prfmsg(BASMSG+j);
+                              p=1;
+                              if (j == ALTNAM) {
+                                   outprf(i);
+                                   p=0;
+                                   gmpptr->flags&=~(INVISF+PEGASU+WILLOW+PDRAGN);
+                                   prfmsg(RET2NM,gmpptr->altnam,gmpptr->plyrid);
+                                   usrnum=i;
+                                   sndoth();
+                                   strcpy(gmpptr->altnam,gmpptr->plyrid);
+                                   strcpy(gmpptr->attnam,gmpptr->plyrid);
+                              }
+                         }
+                    }
+               }
+               if (p) {
+                    outprf(gmpptr->modno);
+               }
+          }
+     }
+     rtkick(30,splrtk);
+}
+
+STATIC int
+chkstf(void)                       /* check to see if spell can be cast    */
+{
+     if (margc == 2) {
+          btuxmt(usrnum,"...Something is missing and the spell fails!\r");
+          sndutl("trying to cast a spell, without success.");
+          return(0);
+     }
+     else if (!findgp(margv[2])) {
+          if ((objptr=fgmlobj(margv[2])) != NULL ||
+              (objptr=fgmpobj(margv[2])) != NULL) {
+               if (objptr ==  &gmobjs[52]) {
+                    prfmsg(ZMSG08);
+                    outprf(usrnum);
+                    prfmsg(ZMSG09,gmpptr->altnam,himher(gmpptr));
+                    sndoth();
+                    ogmptr=gmpptr;
+                    hitoth(genrdn(20,46));
+                    return(0);
+               }
+               prfmsg(KSPM00,objptr->name);
+               outprf(usrnum);
+               prfmsg(KSPM01,gmpptr->altnam,dobutl(objptr));
+               sndoth();
+          }
+          else {
+               youmsg(KSPM02);
+               sndutl("casting at phantoms!");
+          }
+          return(0);
+     }
+     else {
+          return(1);
+     }
+}
+
+void
+hitoth(nhits)                      /* deduct hit points and check for death*/
+int nhits;
+{
+     int loc;
+     char pname[20];
+     static char olduid[ALSSIZ];
+
+     ogmptr->hitpts-=nhits;
+     if (ogmptr->hitpts <= 0) {
+          loc=ogmptr->gamloc;
+          strcpy(pname,ogmptr->altnam);
+          prfmsg(DIEMSG);
+          outprf(ogmptr->modno);
+          strcpy(olduid,ogmptr->plyrid);
+          initgp(ogmptr,olduid);
+          prfmsg(KILLED,pname);
+          sndloc(loc);
+          entrgp(0,ogmptr,"appeared in a holy light");
+     }
+}
+
+STATIC void
+chgbod(altnam,attnam,flag,duration)/* change user description              */
+char *altnam,*attnam;
+long flag;
+int duration;
+{
+     strcpy(gmpptr->altnam,altnam);
+     strcpy(gmpptr->attnam,attnam);
+     gmpptr->flags&=~(INVISF+PEGASU+WILLOW+PDRAGN);
+     gmpptr->flags|=flag;
+     gmpptr->charms[ALTNAM]+=(2*duration);
+}
+
+STATIC void
+striker(damage,pro,mcylvl,fstmsg)  /* check if spell effects a user        */
+int damage,pro,mcylvl,fstmsg;
+{
+     if (chkstf()) {
+          if (ogmptr->charms[pro]) {
+               prfmsg(fstmsg,ogmptr->altnam);
+               outprf(usrnum);
+               prfmsg(fstmsg+1,gmpptr->altnam);
+               outprf(ogmptr->modno);
+               prfmsg(fstmsg+2,gmpptr->altnam,ogmptr->altnam,kheshe(ogmptr));
+               sndbt2();
+          }
+          else if (ogmptr->level <= mcylvl) {
+               prfmsg(MERCYA,ogmptr->altnam);
+               outprf(usrnum);
+               prfmsg(MERCYB,gmpptr->altnam);
+               outprf(ogmptr->modno);
+               prfmsg(MERCYC,gmpptr->altnam,ogmptr->altnam,kheshe(ogmptr));
+               sndbt2();
+          }
+          else {
+               prfmsg(fstmsg+3,ogmptr->altnam);
+               outprf(usrnum);
+               prfmsg(fstmsg+4,gmpptr->altnam,damage);
+               outprf(ogmptr->modno);
+               prfmsg(fstmsg+5,gmpptr->altnam,ogmptr->altnam,kheshe(ogmptr));
+               sndbt2();
+               hitoth(damage);
+          }
+     }
+}
+
+STATIC void
+msgutl3(yourmsg,hismsg,othmsg)     /* send messages to three groups        */
+int yourmsg,hismsg,othmsg;
+{
+     prfmsg(yourmsg);
+     outprf(usrnum);
+     prfmsg(hismsg,gmpptr->altnam);
+     outprf(ogmptr->modno);
+     prfmsg(othmsg,gmpptr->altnam,ogmptr->altnam);
+     sndbt2();
+}
+
+void
+msgutl2(yourmsg,othmsg)            /* send a message to two groups         */
+int yourmsg,othmsg;
+{
+     prfmsg(yourmsg);
+     outprf(usrnum);
+     prfmsg(othmsg,gmpptr->altnam);
+     sndoth();
+}
+
+STATIC void
+masshitr(damage,pro,hitmsg,othmsg,promsg,hitslf,mcylvl)/* mass hit users   */
+int damage,pro,hitmsg,othmsg,promsg,hitslf,mcylvl;
+{
+     int i;
+
+     for (ogmptr=gmparr,i=0 ; i < nterms ; ogmptr++,i++) {
+          if (gmpptr->gamloc == ogmptr->gamloc) {
+               if (hitslf || ogmptr != gmpptr) {
+                    if (ogmptr->charms[pro]) {
+                         prfmsg(promsg,ogmptr->altnam);
+                         outprf(usrnum);
+                    }
+                    else if (ogmptr->level <=  mcylvl) {
+                         prfmsg(MERCYU);
+                         outprf(i);
+                         prfmsg(MERCYO,ogmptr->altnam);
+                         fnkysnd();
+                    }
+                    else {
+                         prfmsg(hitmsg);
+                         outprf(i);
+                         prfmsg(othmsg,ogmptr->altnam);
+                         fnkysnd();
+                         hitoth(damage);
+                    }
+               }
+          }
+     }
+}
+
+STATIC void
+spl001(void)                       /* spell #1 routine                     */
+{
+     gmpptr->charms[OBJPRO]+=(2*4);
+     msgutl2(SPM000,SPM001);
+}
+
+STATIC void
+spl002(void)                       /* spell #2 routine                     */
+{
+     gmpptr->hitpts=(4*gmpptr->level);
+     msgutl2(SPM002,SPM003);
+}
+
+STATIC void
+spl003(void)                       /* spell #3 routine                     */
+{
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO] || ogmptr->npobjs == 0) {
+               msgutl3(SNW000,SNW001,SNW002);
+          }
+          else {
+               prfmsg(SPM004,ogmptr->attnam,ogmptr->gpobjs[0]->name);
+               outprf(usrnum);
+               prfmsg(SPM005,gmpptr->altnam,ogmptr->gpobjs[0]->name);
+               outprf(ogmptr->modno);
+               prfmsg(SPM006,gmpptr->altnam,ogmptr->altnam,hisher(ogmptr),
+                             ogmptr->gpobjs[0]->name);
+               sndbt2();
+               takpobj(ogmptr,0);
+          }
+     }
+}
+
+STATIC void
+spl004(void)                       /* spell #4 routine                     */
+{
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO] || ogmptr->npobjs == 0) {
+               msgutl3(SNW000,SNW001,SNW002);
+          }
+          else {
+               ogmptr->npobjs=0;
+               prfmsg(SPM007,ogmptr->attnam,hisher(ogmptr));
+               outprf(usrnum);
+               prfmsg(SPM008,gmpptr->altnam);
+               outprf(ogmptr->modno);
+               prfmsg(SPM009,gmpptr->altnam,ogmptr->altnam,hisher(ogmptr));
+               sndbt2();
+          }
+     }
+}
+
+STATIC void
+spl005(void)                       /* spell #5 routine                     */
+{
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO]) {
+               msgutl3(S05M00,S05M01,S05M02);
+          }
+          else {
+               if ((objptr=fgmpobj("moonstone")) != NULL) {
+                    tgmpobj(objno);
+                    ogmptr->offspls=0L;
+                    ogmptr->defspls=0L;
+                    ogmptr->othspls=0L;
+                    prfmsg(S05M03,ogmptr->altnam,ogmptr->altnam);
+                    outprf(usrnum);
+                    prfmsg(S05M04,gmpptr->altnam,gmpptr->altnam);
+                    outprf(ogmptr->modno);
+                    prfmsg(S05M05,gmpptr->altnam,gmpptr->altnam,ogmptr->altnam);
+                    sndbt2();
+               }
+               else {
+                    msgutl2(MISS00,MISS01);
+               }
+          }
+     }
+}
+
+STATIC void
+spl006(void)                       /* spell #6 routine                     */
+{
+     msgutl2(S06M00,S06M01);
+     masshitr(10,FIRPRO,S06M02,S06M03,S06M04,0,1);
+}
+
+STATIC void
+spl007(void)                       /* spell #7 routine                     */
+{
+     gmpptr->charms[CINVIS]=(2*4);
+     msgutl2(S07M00,S07M01);
+}
+
+STATIC void
+spl008(void)                       /* spell #8 routine                     */
+{
+     prfmsg(S08M00);
+     outprf(usrnum);
+     prfmsg(S08M01,gmpptr->altnam);
+     sndoth();
+     chgbod("Some Unseen Force","Unseen Force",INVISF,2);
+}
+
+STATIC void
+spl009(void)                       /* spell #9 routine                     */
+{
+     gmpptr->charms[FIRPRO]=(2*2);
+     gmpptr->charms[ICEPRO]=(2*2);
+     gmpptr->charms[LIGPRO]=(2*2);
+     gmpptr->charms[OBJPRO]=(2*2);
+     msgutl2(S09M00,S09M01);
+}
+
+STATIC void
+spl010(void)                       /* spell #10 routine                    */
+{
+     if ((objptr=fgmpobj("pearl")) != NULL) {
+          tgmpobj(objno);
+          msgutl2(S10M00,S10M01);
+          masshitr(30,ICEPRO,S10M02,S10M03,S10M04,1,3);
+     }
+     else {
+          msgutl2(MISS00,MISS01);
+     }
+}
+
+STATIC void
+spl011(void)                       /* spell #11 routine                    */
+{
+     int i;
+
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO] || ogmptr->npobjs == 0
+            || gmlptr->nlobjs >= MXLOBS) {
+               msgutl2(S11M00,NOSUCC);
+          }
+          else {
+               msgutl3(S11M02,S11M03,S11M04);
+               for (i=0 ; i < ogmptr->npobjs ; ) {
+                    if (gmlptr->nlobjs == MXLOBS) {
+                         break;
+                    }
+                    objptr=ogmptr->gpobjs[objno=(ogmptr->npobjs-1)];
+                    takpobj(ogmptr,objno);
+                    pgmlobj(objptr);
+                    prfmsg(S11M05,objptr->name);
+                    outprf(ogmptr->modno);
+                    prfmsg(S11M06,ogmptr->altnam,hisher(ogmptr),objptr->name);
+                    outprf(usrnum);
+                    sndbt2();
+               }
+          }
+     }
+}
+
+STATIC void
+spl012(void)                       /* spell #12 routine                    */
+{
+     if (chkstf()) {
+          prfmsg(S12M00,ogmptr->altnam,ogmptr->spts);
+          outprf(usrnum);
+          prfmsg(S12M01,gmpptr->altnam);
+          outprf(ogmptr->modno);
+          prfmsg(S12M02,gmpptr->altnam,ogmptr->altnam);
+          sndbt2();
+     }
+}
+
+STATIC void
+spl013(void)                       /* spell #13 routine                    */
+{
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO] || ogmptr->nspells == 0) {
+               msgutl3(S13M00,S13M01,S13M02);
+          }
+          else {
+               ogmptr->nspells=0;
+               msgutl3(S13M03,S13M04,S13M05);
+          }
+     }
+}
+
+STATIC void
+spl014(void)                       /* spell #14 routine                    */
+{
+     int i;
+
+     i=genrdn(0,218);
+     prfmsg(S14M00);
+     outprf(usrnum);
+     prfmsg(S14M01,gmpptr->altnam,kheshe(gmpptr));
+     sndoth();
+     remvgp(gmpptr,"vanished in a blue light");
+     entrgp(i,gmpptr,"appeared in a blue");
+}
+
+STATIC void
+spl015(void)                       /* spell #15 routine                    */
+{
+     msgutl2(S15M00,S15M01);
+     gmpptr->hitpts+=25;
+     if (gmpptr->hitpts > gmpptr->level*4) {
+          gmpptr->hitpts=gmpptr->level*4;
+     }
+}
+
+STATIC void
+spl016(void)                       /* spell #16 routine                    */
+{
+     prfmsg(S16M00);
+     outprf(usrnum);
+     prfmsg(S16M01,gmpptr->altnam);
+     sndoth();
+     chgbod("Some pegasus","pegasus",PEGASU,2);
+}
+
+STATIC void
+spl017(void)                       /* spell #17 routine                    */
+{
+     striker(4,FIRPRO,0,S17M00);
+}
+
+STATIC void
+spl018(void)                       /* spell #18 routine                    */
+{
+     msgutl2(S18M00,S18M01);
+     masshitr(26,ICEPRO,S18M02,S18M03,S18M04,0,2);
+}
+
+STATIC void
+spl019(void)                       /* spell #19 routine                    */
+{
+     striker(16,ICEPRO,1,S19M00);
+}
+
+STATIC void
+spl020(void)                       /* spell #20 routine                    */
+{
+     msgutl2(S20M00,S20M01);
+     masshitr(12,ICEPRO,S20M02,S20M03,S20M04,0,1);
+}
+
+STATIC void
+spl021(void)                       /* spell #21 routine                    */
+{
+     striker(22,FIRPRO,1,S21M00);
+}
+
+STATIC void
+spl022(void)                       /* spell #22 routine                    */
+{
+     striker(18,LIGPRO,2,S22M00);
+}
+
+STATIC void
+spl023(void)                       /* spell #23 routine                    */
+{
+     int i;
+
+     if (margc == 2) {
+          youmsg(OBJM07);
+          sndutl("failing at spellcasting.");
+     }
+     else {
+          i=atoi(margv[2]);
+          if (i < 0 || i > 218) {
+               prfmsg(S23M00);
+               outprf(usrnum);
+               prfmsg(S23M01,gmpptr->altnam,kheshe(gmpptr));
+               sndoth();
+          }
+          else {
+               prfmsg(S23M02);
+               outprf(usrnum);
+               prfmsg(S23M03,gmpptr->altnam);
+               remvgp(gmpptr,"vanished in a red cloud");
+               entrgp(i,gmpptr,"appeared in a red cloud");
+          }
+     }
+}
+
+STATIC void
+spl024(void)                       /* spell #24 routine                    */
+{
+     prfmsg(S24M00);
+     outprf(usrnum);
+     prfmsg(S24M01,gmpptr->altnam);
+     sndoth();
+     chgbod("Some psuedo dragon","psuedo dragon",PDRAGN,2);
+}
+
+STATIC void
+spl025(void)                       /* spell #25 routine                    */
+{
+     gmpptr->charms[OBJPRO]=(2*2);
+     msgutl2(S25M00,S25M01);
+}
+
+STATIC void
+spl026(void)                       /* spell #26 routine                    */
+{
+     gmpptr->charms[ICEPRO]=(2*8);
+     msgutl2(S26M00,S26M01);
+}
+
+STATIC void
+spl027(void)                       /* spell #27 routine                    */
+{
+     if ((objptr=fgmpobj("opal")) != NULL) {
+          tgmpobj(objno);
+          prf("...Your opal suddenly disappears!***\r");
+          outprf(usrnum);
+          msgutl2(S27M00,S27M01);
+          masshitr(32,LIGPRO,S27M02,S27M03,S27M04,1,2);
+     }
+     else {
+          msgutl2(MISS00,MISS01);
+     }
+}
+
+STATIC void
+spl028(void)                       /* spell #28 routine                    */
+{
+     if (chkstf()) {
+          if ((objptr=fgmpobj("bloodstone")) != NULL) {
+               tgmpobj(objno);
+               ogmptr->charms[FIRPRO]=0;
+               ogmptr->charms[ICEPRO]=0;
+               ogmptr->charms[LIGPRO]=0;
+               ogmptr->charms[OBJPRO]=0;
+               prfmsg(S28M00,ogmptr->altnam,ogmptr->altnam,kheshe(ogmptr));
+               outprf(usrnum);
+               prfmsg(S28M01,gmpptr->altnam);
+               outprf(ogmptr->modno);
+               prfmsg(S28M02,ogmptr->altnam,kheshe(ogmptr),
+                             ogmptr->altnam,ogmptr->altnam);
+               sndbt2();
+          }
+          else {
+               msgutl2(MISS00,MISS01);
+          }
+     }
+}
+
+STATIC void
+spl029(void)                       /* spell #29 routine                    */
+{
+     striker(24,LIGPRO,2,S29M00);
+}
+
+STATIC void
+spl030(void)                       /* spell #30 routine                    */
+{
+     msgutl2(S30M00,S30M01);
+     masshitr(16,LIGPRO,S30M02,S30M03,S30M04,0,2);
+}
+
+STATIC void
+spl031(void)                       /* spell #31 routine                    */
+{
+     msgutl2(S31M00,S31M01);
+     masshitr(22,FIRPRO,S31M02,S31M03,S31M04,0,2);
+}
+
+STATIC void
+spl032(void)                       /* spell #32 routine                    */
+{
+     striker(10,FIRPRO,1,S32M00);
+}
+
+STATIC void
+spl033(void)                       /* spell #33 routine                    */
+{
+     gmpptr->charms[ICEPRO]=(2*3);
+     msgutl2(S33M00,S33M01);
+}
+
+STATIC void
+spl034(void)                       /* spell #34 routine                    */
+{
+     if (chkstf()) {
+          prfmsg(S34M00,ogmptr->hitpts);
+          outprf(usrnum);
+          prfmsg(S34M01,gmpptr->altnam);
+          outprf(ogmptr->modno);
+          prfmsg(S34M02,gmpptr->altnam,ogmptr->altnam);
+          sndbt2();
+     }
+}
+
+STATIC void
+spl035(void)                       /* spell #35 routine                    */
+{
+     gmpptr->charms[FIRPRO]=(2*8);
+     msgutl2(S35M00,S35M01);
+}
+
+STATIC void
+spl036(void)                       /* spell #36 routine                    */
+{
+     if ((objptr=fgmpobj("sapphire")) != NULL) {
+          tgmpobj(objno);
+          gmpptr->charms[FIRPRO]=(2*4);
+          gmpptr->charms[ICEPRO]=(2*4);
+          gmpptr->charms[LIGPRO]=(2*4);
+          gmpptr->charms[OBJPRO]=(2*4);
+          prfmsg(S36M00);
+          outprf(usrnum);
+          prfmsg(S36M01,gmpptr->altnam,gmpptr->altnam,hisher(gmpptr),
+                        gmpptr->altnam,himher(gmpptr));
+          sndoth();
+     }
+     else {
+          msgutl2(MISS00,MISS01);
+     }
+}
+
+STATIC void
+spl037(void)                       /* spell #37 routine                    */
+{
+     msgutl2(S37M00,S37M01);
+     masshitr(20,ICEPRO,S37M02,S37M03,S37M04,1,2);
+}
+
+STATIC void
+spl038(void)                       /* spell #38 routine                    */
+{
+     gmpptr->charms[CINVIS]=(2*8);
+     msgutl2(S38M00,S38M01);
+}
+
+STATIC void
+spl039(void)                       /* spell #39 routine                    */
+{
+     gmpptr->charms[CINVIS]=(2*4);
+     msgutl2(S39M00,S39M01);
+}
+
+STATIC void
+spl040(void)                       /* spell #40 routine                    */
+{
+     striker(6,ICEPRO,0,S40M00);
+}
+
+STATIC void
+spl041(void)                       /* spell #41 routine                    */
+{
+     gmpptr->charms[OBJPRO]=(2*3);
+     msgutl2(S41M00,S41M01);
+}
+
+STATIC void
+spl042(void)                       /* spell #42 routine                    */
+{
+     int i;
+
+     btuxmt(usrnum,"...You cast the spell!\r");
+     for (i=0 ; i < gmlptr->nlobjs ; ) {
+          if (gmlptr->lcobjs[i]->flags&PICKUP) {
+               prf("***\rThe %s %s vanishes!\r",
+                   gmlptr->lcobjs[i]->name,gmlptr->brfdes);
+               sndloc(gmpptr->gamloc);
+               tgmlobj(i);
+          }
+          else {
+               i++;
+          }
+     }
+}
+
+STATIC void
+spl043(void)                       /* spell #43 routine                    */
+{
+     msgutl2(S43M00,S43M01);
+     gmpptr->hitpts+=4;
+     if (gmpptr->hitpts > gmpptr->level*4) {
+          gmpptr->hitpts=gmpptr->level*4;
+     }
+}
+
+STATIC void
+spl044(void)                       /* spell #44 routine                    */
+{
+     int i,n;
+     struct spell **pspells;
+
+     if (chkstf()) {
+          prfmsg(S44M00,ogmptr->altnam);
+          pspells=ogmptr->spells;
+          switch (n=ogmptr->nspells) {
+          case 0:
+               prf("no spells");
+               break;
+          case 1:
+               prf("\"%s\"",pspells[0]->name);
+               break;
+          case 2:
+               prf("\"%s\" and \"%s\"",pspells[0]->name,pspells[1]->name);
+               break;
+          default:
+               for (i=0 ; i < n-1 ; i++) {
+                    prf("\"%s\", ",pspells[i]->name);
+               }
+               prf("and \"%s\"",pspells[i]->name);
+          }
+          prf(" memorized.\r");
+          outprf(usrnum);
+          prfmsg(S44M01,gmpptr->altnam);
+          outprf(ogmptr->modno);
+          prfmsg(S44M02,gmpptr->altnam,ogmptr->altnam);
+          sndbt2();
+     }
+}
+
+STATIC void
+spl045(void)                       /* spell #45 routine                    */
+{
+     prfmsg(S45M00);
+     outprf(usrnum);
+     prfmsg(S45M01,gmpptr->altnam);
+     sndoth();
+     chgbod("Some Unseen Force","Unseen Force",INVISF,4);
+}
+
+STATIC void
+spl046(void)                       /* spell #46 routine                    */
+{
+     if (margc < 3) {
+          youmsg(OBJM07);
+     }
+     else if (!fgamgp(margv[2]) || ogmptr->charms[OBJPRO]) {
+          youmsg(KSPM03);
+     }
+     else {
+          prfmsg(KSPM04);
+          setmbk(klmb);
+          prfmsg(lcrous[ogmptr->gamloc].londes);
+          setmbk(kmb);
+          prfmsg(KSPM05);
+          outprf(usrnum);
+          prfmsg(KSPM06);
+          outprf(ogmptr->modno);
+     }
+     prfmsg(KSPM07,gmpptr->altnam);
+     sndoth();
+}
+
+STATIC void
+spl047(void)                       /* spell #48 routine                    */
+{
+     int value=0;
+
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO] ||
+              ogmptr->npobjs == 0 || gmpptr->npobjs == MXPOBS) {
+               msgutl3(S47M00,S47M01,S47M00);
+          }
+          else {
+               prfmsg(S47M03,ogmptr->gpobjs[0]->name,ogmptr->altnam,
+                             ogmptr->gpobjs[0]->name);
+               outprf(usrnum);
+               prfmsg(S47M04,gmpptr->altnam,ogmptr->gpobjs[0]->name,
+                             ogmptr->gpobjs[0]->name,gmpptr->altnam);
+               outprf(ogmptr->modno);
+               prfmsg(S47M05,gmpptr->altnam,ogmptr->gpobjs[0]->name,
+                             ogmptr->altnam,ogmptr->gpobjs[0]->name,
+                             gmpptr->altnam);
+               sndbt2();
+               objptr=fndpobj(ogmptr,ogmptr->gpobjs[0]->name);
+               takpobj(ogmptr,0);
+               pgmpobj(objptr,value);
+          }
+     }
+}
+
+STATIC void
+spl048(void)                       /* spell #48 routine                    */
+{
+     striker(2,OBJPRO,0,S48M00);
+}
+
+STATIC void
+spl049(void)                       /* spell #49 routine                    */
+{
+     gmpptr->charms[ICEPRO]=(2*10);
+     msgutl2(S49M00,S49M01);
+}
+
+STATIC void
+spl050(void)                       /* spell #50 routine                    */
+{
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO] || ogmptr->spts == 0) {
+               msgutl3(S50M00,S50M01,S50M02);
+          }
+          else {
+               ogmptr->spts-=16;
+               if (ogmptr->spts < 0) {
+                    ogmptr->spts=0;
+               }
+               msgutl3(S50M03,S50M04,S50M05);
+          }
+     }
+}
+
+STATIC void
+spl051(void)                       /* spell #51 routine                    */
+{
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO] || ogmptr->nspells == 0) {
+               msgutl3(S51M00,S51M01,S51M02);
+          }
+          else {
+               ogmptr->nspells--;
+               msgutl3(S51M03,S51M04,S51M05);
+          }
+     }
+}
+
+STATIC void
+spl052(void)                       /* spell #52 routine                    */
+{
+     msgutl2(S52M00,S52M01);
+     masshitr(26,FIRPRO,S52M02,S52M03,S52M04,1,2);
+}
+
+STATIC void
+spl053(void)                       /* spell #53 routine                    */
+{
+     gmpptr->charms[FIRPRO]=(2*3);
+     msgutl2(S53M00,S53M01);
+}
+
+STATIC void
+spl054(void)                       /* spell #54 routine                    */
+{
+     striker(20,ICEPRO,2,S54M00);
+}
+
+STATIC void
+spl055(void)                       /* spell #55 routine                    */
+{
+     gmpptr->charms[LIGPRO]=(2*3);
+     msgutl2(S55M00,S55M01);
+}
+
+STATIC void
+spl056(void)                       /* spell #56 routine                    */
+{
+     gmpptr->charms[LIGPRO]=(2*10);
+     msgutl2(S56M00,S56M01);
+}
+
+STATIC void
+spl057(void)                       /* spell #57 routine                    */
+{
+     if (chkstf()) {
+          if (ogmptr->charms[OBJPRO] || ogmptr->spts == 0) {
+               msgutl3(S57M00,S57M01,S57M02);
+          }
+          else {
+               ogmptr->spts-=8;
+               if (ogmptr->spts < 0) {
+                    ogmptr->spts=0;
+               }
+               msgutl3(S57M03,S57M04,S57M05);
+          }
+     }
+}
+
+STATIC void
+spl058(void)                       /* spell #58 routine                    */
+{
+     msgutl2(S58M00,S58M01);
+     gmpptr->hitpts+=12;
+     if (gmpptr->hitpts > gmpptr->level*4) {
+          gmpptr->hitpts=gmpptr->level*4;
+     }
+}
+
+STATIC void
+spl059(void)                       /* spell #59 routine                    */
+{
+     int i;
+
+     if ((objptr=fgmpobj("rose")) != NULL) {
+          prfmsg(S59M00);
+          outprf(usrnum);
+          prfmsg(S59M01,gmpptr->altnam);
+          sndoth();
+          prfmsg(S59M02);
+          sndgam();
+          prfmsg(S59M03);
+          sndloc(gmpptr->gamloc);
+          for (ogmptr=gmparr,i=0 ; i < nterms ; ogmptr++,i++) {
+               if (gmpptr->gamloc == ogmptr->gamloc) {
+                    if (ogmptr->level <=  3) {
+                         prfmsg(MERCYU);
+                         outprf(i);
+                         prfmsg(MERCYO,ogmptr->altnam);
+                         fnkysnd();
+                    }
+                    else {
+                         prfmsg(S59M04);
+                         outprf(i);
+                         prfmsg(S59M05,ogmptr->altnam,himher(ogmptr));
+                         fnkysnd();
+                         hitoth(50);
+                    }
+               }
+          }
+          tgmpobj(objno);
+          for (i=0 ; i < gmlptr->nlobjs ; ) {
+               if (gmlptr->lcobjs[i]->flags&PICKUP) {
+                    tgmlobj(i);
+               }
+               else {
+                    i++;
+               }
+          }
+
+     }
+     else {
+          msgutl2(MISS00,MISS01);
+     }
+}
+
+STATIC void
+spl060(void)                       /* spell #60 routine                    */
+{
+     gmpptr->charms[LIGPRO]=(2*8);
+     msgutl2(S60M00,S60M01);
+}
+
+STATIC void
+spl061(void)                       /* spell #61 routine                    */
+{
+     if ((objptr=fgmpobj("diamond")) != NULL) {
+          youmsg(KSPM08);
+          msgutl2(S61M00,S61M01);
+          masshitr(32,FIRPRO,S61M02,S61M03,S61M04,0,2);
+          tgmpobj(objno);
+     }
+     else {
+          msgutl2(MISS00,MISS01);
+     }
+}
+
+STATIC void
+spl062(void)                       /* spell #62 routine                    */
+{
+     prfmsg(S62M00);
+     outprf(usrnum);
+     prfmsg(S62M01,gmpptr->altnam);
+     sndoth();
+     chgbod("Some willowisp","willowisp",WILLOW,2);
+}
+
+STATIC void
+spl063(void)                       /* spell #63 routine                    */
+{
+     prfmsg(S63M00,gmpptr->gamloc);
+     outprf(usrnum);
+     prfmsg(S63M01,gmpptr->altnam,hisher(gmpptr));
+     sndoth();
+}
+
+STATIC void
+spl064(void)                       /* spell #64 routine                    */
+{
+     gmpptr->charms[FIRPRO]=(2*10);
+     msgutl2(S64M00,S64M01);
+}
+
+STATIC void
+spl065(void)                       /* spell #65 routine                    */
+{
+     if (chkstf()) {
+          prfmsg(S65M00,ogmptr->plyrid);
+          outprf(usrnum);
+          prfmsg(S65M01,gmpptr->altnam);
+          outprf(ogmptr->modno);
+          prfmsg(S65M02,gmpptr->altnam,ogmptr->altnam);
+          sndbt2();
+     }
+}
+
+STATIC void
+spl066(void)                       /* spell #66 routine                    */
+{
+     striker(8,LIGPRO,1,S66M00);
+}
+
+STATIC void
+spl067(void)                       /* spell #67 routine                    */
+{
+     int i;
+
+     if (margc == 2) {
+          youmsg(KSPM03);
+          sndutl("failing at spellcasting.");
+     }
+     else if (!fgamgp(margv[2])) {
+          prfmsg(S67M00);
+          outprf(usrnum);
+          prfmsg(S67M01,gmpptr->altnam,hisher(gmpptr),gmpptr->altnam,
+                        gmpptr->altnam);
+          sndoth();
+          ogmptr=gmpptr;
+          i=genrdn(20,40);
+          hitoth(i);
+     }
+     else {
+          prfmsg(S67M02);
+          outprf(usrnum);
+          prfmsg(S67M03,gmpptr->altnam,hisher(gmpptr));
+          sndoth();
+          prfmsg(S67M04);
+          sndloc(ogmptr->gamloc);
+          if (!(ogmptr->charms[OBJPRO]) && genrdn(0,101) > 10) {
+               prfmsg(S67M05);
+               outprf(ogmptr->modno);
+               prfmsg(S67M06,ogmptr->altnam,himher(ogmptr));
+               sndnoth(ogmptr->gamloc);
+               i=genrdn(20,40);
+               hitoth(i);
+          }
+          else {
+               prfmsg(S67M08);
+               outprf(ogmptr->modno);
+               prfmsg(S67M09,ogmptr->altnam);
+               sndnoth(ogmptr->gamloc);
+          }
+     }
+}
+
+#define SPASIZ (sizeof(spells)/sizeof(struct spell))
 
 struct spell spells[NGSPLS]={
      {"abbracada",   spl001,2,SBD001,10},    /* other pro II(scry,tel,etc) */
@@ -205,1088 +1216,19 @@ struct spell spells[NGSPLS]={
      {"zelastone",   spl067,1,SBD067,10}     /* ariel servant              */
 }, *splptr;
 
-#define SPASIZ (sizeof(spells)/sizeof(struct spell))
-
-static INT splno;                  /* index number of spell in array  */
-
-CHAR_BUFFER(SOMETHINGMISSSPELL, 80, "...Something is missing and the spell fails!\r");
-CHAR_BUFFER(YOUCASTSPELL, 80, "...You cast the spell!\r");
-
-VOID
-insrtk(VOID)                       /* initiate spell based real time stuff */
-{
-     rtkick(30,splrtk);
-}
-
-VOID
-splrtk(VOID)                       /* spell based real time event handler  */
-{
-     INT i;
-     INT j;
-     INT p;
-
-     setmbk(kmb);
-     for (gmpptr=gmparr,i=0 ; i < nterms ; gmpptr++,i++) {
-          p=0;
-          gmpptr->macros=0;
-          if (gmpptr->gamloc != -1) {
-               if (gmpptr->spts < (2*gmpptr->level)-1) {
-                    gmpptr->spts+=2;
-               }
-               else {
-                    gmpptr->spts=2*gmpptr->level;
-               }
-               for (j=0 ; j < NCHARM ; j++) {
-                    if (gmpptr->charms[j]) {
-                         if (--(gmpptr->charms[j]) ==  0) {
-                              clrprf();
-                              prfmsg(BASMSG+j);
-                              p=1;
-                              if (j == ALTNAM) {
-                                   outprf(i);
-                                   p=0;
-                                   gmpptr->flags&=~(INVISF+PEGASU+WILLOW+PDRAGN);
-                                   prfmsg(RET2NM,gmpptr->altnam,gmpptr->plyrid);
-                                   usrnum=i;
-                                   sndoth();
-                                   strcpy(gmpptr->altnam,gmpptr->plyrid);
-                                   strcpy(gmpptr->attnam,gmpptr->plyrid);
-                              }
-                         }
-                    }
-               }
-               if (p) {
-                    outprf(gmpptr->modno);
-               }
-          }
-     }
-     rtkick(30,splrtk);
-}
-
-static GBOOL
-chkstf(VOID)                       /* check to see if spell can be cast    */
-{
-     if (margc == 2) {
-          btuxmt(usrnum, SOMETHINGMISSSPELL);
-          sndutl("trying to cast a spell, without success.");
-          return(FALSE);
-     }
-     else if (!findgp(margv[2])) {
-          if ((objptr=fgmlobj(margv[2])) != NULL ||
-              (objptr=fgmpobj(margv[2])) != NULL) {
-               if (objptr ==  &gmobjs[52]) {
-                    prfmsg(ZMSG08);
-                    outprf(usrnum);
-                    prfmsg(ZMSG09,gmpptr->altnam,himher(gmpptr));
-                    sndoth();
-                    ogmptr=gmpptr;
-                    hitoth(genrdn(20,46));
-                    return(FALSE);
-               }
-               prfmsg(KSPM00,objptr->name);
-               outprf(usrnum);
-               prfmsg(KSPM01,gmpptr->altnam,dobutl(objptr));
-               sndoth();
-          }
-          else {
-               youmsg(KSPM02);
-               sndutl("casting at phantoms!");
-          }
-          return(FALSE);
-     }
-     else {
-          return(TRUE);
-     }
-}
-
-VOID
-hitoth(                            /* deduct hit points and check for death*/
-INT nhits)
-{
-     INT loc;
-     CHAR pname[20];
-     static CHAR olduid[ALSSIZ];
-
-     ogmptr->hitpts-=(SHORT)nhits;
-     if (ogmptr->hitpts <= 0) {
-          loc=ogmptr->gamloc;
-          strcpy(pname,ogmptr->altnam);
-          prfmsg(DIEMSG);
-          outprf(ogmptr->modno);
-          strcpy(olduid,ogmptr->plyrid);
-          initgp(ogmptr,olduid);
-          prfmsg(KILLED,pname);
-          sndloc(loc);
-          entrgp(0,ogmptr,"appeared in a holy light");
-     }
-}
-
-static VOID
-chgbod(                            /* change user description              */
-CHAR *altnam,
-CHAR *attnam,
-LONG flag,
-INT duration)
-{
-     strcpy(gmpptr->altnam,altnam);
-     strcpy(gmpptr->attnam,attnam);
-     gmpptr->flags&=~(INVISF+PEGASU+WILLOW+PDRAGN);
-     gmpptr->flags|=flag;
-     gmpptr->charms[ALTNAM]+=(SHORT)(2*duration);
-}
-
-static VOID
-striker(                           /* check if spell effects a user        */
-INT damage,
-INT pro,
-INT mcylvl,
-INT fstmsg)
-{
-     if (chkstf()) {
-          if (ogmptr->charms[pro]) {
-               prfmsg(fstmsg,ogmptr->altnam);
-               outprf(usrnum);
-               prfmsg(fstmsg+1,gmpptr->altnam);
-               outprf(ogmptr->modno);
-               prfmsg(fstmsg+2,gmpptr->altnam,ogmptr->altnam,kheshe(ogmptr));
-               sndbt2();
-          }
-          else if (ogmptr->level <= mcylvl) {
-               prfmsg(MERCYA,ogmptr->altnam);
-               outprf(usrnum);
-               prfmsg(MERCYB,gmpptr->altnam);
-               outprf(ogmptr->modno);
-               prfmsg(MERCYC,gmpptr->altnam,ogmptr->altnam,kheshe(ogmptr));
-               sndbt2();
-          }
-          else {
-               prfmsg(fstmsg+3,ogmptr->altnam);
-               outprf(usrnum);
-               prfmsg(fstmsg+4,gmpptr->altnam,damage);
-               outprf(ogmptr->modno);
-               prfmsg(fstmsg+5,gmpptr->altnam,ogmptr->altnam,kheshe(ogmptr));
-               sndbt2();
-               hitoth(damage);
-          }
-     }
-}
-
-static VOID
-msgutl3(                           /* send messages to three groups        */
-INT yourmsg,
-INT hismsg,
-INT othmsg)
-{
-     prfmsg(yourmsg);
-     outprf(usrnum);
-     prfmsg(hismsg,gmpptr->altnam);
-     outprf(ogmptr->modno);
-     prfmsg(othmsg,gmpptr->altnam,ogmptr->altnam);
-     sndbt2();
-}
-
-VOID
-msgutl2(                           /* send a message to two groups         */
-INT yourmsg,
-INT othmsg)
-{
-     prfmsg(yourmsg);
-     outprf(usrnum);
-     prfmsg(othmsg,gmpptr->altnam);
-     sndoth();
-}
-
-static VOID
-masshitr(                          /* mass hit users                       */
-INT damage,
-INT pro,
-INT hitmsg,
-INT othmsg,
-INT promsg,
-INT hitslf,
-INT mcylvl)
-{
-     INT i;
-
-     for (ogmptr=gmparr,i=0 ; i < nterms ; ogmptr++,i++) {
-          if (gmpptr->gamloc == ogmptr->gamloc) {
-               if (hitslf || ogmptr != gmpptr) {
-                    if (ogmptr->charms[pro]) {
-                         prfmsg(promsg,ogmptr->altnam);
-                         outprf(usrnum);
-                    }
-                    else if (ogmptr->level <=  mcylvl) {
-                         prfmsg(MERCYU);
-                         outprf(i);
-                         prfmsg(MERCYO,ogmptr->altnam);
-                         fnkysnd();
-                    }
-                    else {
-                         prfmsg(hitmsg);
-                         outprf(i);
-                         prfmsg(othmsg,ogmptr->altnam);
-                         fnkysnd();
-                         hitoth(damage);
-                    }
-               }
-          }
-     }
-}
-
-static VOID
-spl001(VOID)                       /* spell #1 routine                     */
-{
-     gmpptr->charms[OBJPRO]+=(2*4);
-     msgutl2(SPM000,SPM001);
-}
-
-static VOID
-spl002(VOID)                       /* spell #2 routine                     */
-{
-     gmpptr->hitpts=(4*gmpptr->level);
-     msgutl2(SPM002,SPM003);
-}
-
-static VOID
-spl003(VOID)                       /* spell #3 routine                     */
-{
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO] || ogmptr->npobjs == 0) {
-               msgutl3(SNW000,SNW001,SNW002);
-          }
-          else {
-               prfmsg(SPM004,ogmptr->attnam,ogmptr->gpobjs[0]->name);
-               outprf(usrnum);
-               prfmsg(SPM005,gmpptr->altnam,ogmptr->gpobjs[0]->name);
-               outprf(ogmptr->modno);
-               prfmsg(SPM006,gmpptr->altnam,ogmptr->altnam,hisher(ogmptr),
-                             ogmptr->gpobjs[0]->name);
-               sndbt2();
-               takpobj(ogmptr,0);
-          }
-     }
-}
-
-static VOID
-spl004(VOID)                       /* spell #4 routine                     */
-{
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO] || ogmptr->npobjs == 0) {
-               msgutl3(SNW000,SNW001,SNW002);
-          }
-          else {
-               ogmptr->npobjs=0;
-               prfmsg(SPM007,ogmptr->attnam,hisher(ogmptr));
-               outprf(usrnum);
-               prfmsg(SPM008,gmpptr->altnam);
-               outprf(ogmptr->modno);
-               prfmsg(SPM009,gmpptr->altnam,ogmptr->altnam,hisher(ogmptr));
-               sndbt2();
-          }
-     }
-}
-
-static VOID
-spl005(VOID)                       /* spell #5 routine                     */
-{
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO]) {
-               msgutl3(S05M00,S05M01,S05M02);
-          }
-          else {
-               if ((objptr=fgmpobj("moonstone")) != NULL) {
-                    tgmpobj(objno);
-                    ogmptr->offspls=0L;
-                    ogmptr->defspls=0L;
-                    ogmptr->othspls=0L;
-                    prfmsg(S05M03,ogmptr->altnam,ogmptr->altnam);
-                    outprf(usrnum);
-                    prfmsg(S05M04,gmpptr->altnam,gmpptr->altnam);
-                    outprf(ogmptr->modno);
-                    prfmsg(S05M05,gmpptr->altnam,gmpptr->altnam,ogmptr->altnam);
-                    sndbt2();
-               }
-               else {
-                    msgutl2(MISS00,MISS01);
-               }
-          }
-     }
-}
-
-static VOID
-spl006(VOID)                       /* spell #6 routine                     */
-{
-     msgutl2(S06M00,S06M01);
-     masshitr(10,FIRPRO,S06M02,S06M03,S06M04,0,1);
-}
-
-static VOID
-spl007(VOID)                       /* spell #7 routine                     */
-{
-     gmpptr->charms[CINVIS]=(2*4);
-     msgutl2(S07M00,S07M01);
-}
-
-static VOID
-spl008(VOID)                       /* spell #8 routine                     */
-{
-     prfmsg(S08M00);
-     outprf(usrnum);
-     prfmsg(S08M01,gmpptr->altnam);
-     sndoth();
-     chgbod("Some Unseen Force","Unseen Force",INVISF,2);
-}
-
-static VOID
-spl009(VOID)                       /* spell #9 routine                     */
-{
-     gmpptr->charms[FIRPRO]=(2*2);
-     gmpptr->charms[ICEPRO]=(2*2);
-     gmpptr->charms[LIGPRO]=(2*2);
-     gmpptr->charms[OBJPRO]=(2*2);
-     msgutl2(S09M00,S09M01);
-}
-
-static VOID
-spl010(VOID)                       /* spell #10 routine                    */
-{
-     if ((objptr=fgmpobj("pearl")) != NULL) {
-          tgmpobj(objno);
-          msgutl2(S10M00,S10M01);
-          masshitr(30,ICEPRO,S10M02,S10M03,S10M04,1,3);
-     }
-     else {
-          msgutl2(MISS00,MISS01);
-     }
-}
-
-static VOID
-spl011(VOID)                       /* spell #11 routine                    */
-{
-     INT i;
-
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO] || ogmptr->npobjs == 0
-            || gmlptr->nlobjs >= MXLOBS) {
-               msgutl2(S11M00,NOSUCC);
-          }
-          else {
-               msgutl3(S11M02,S11M03,S11M04);
-               for (i=0 ; i < ogmptr->npobjs ; ) {
-                    if (gmlptr->nlobjs == MXLOBS) {
-                         break;
-                    }
-                    objptr=ogmptr->gpobjs[objno=(ogmptr->npobjs-1)];
-                    takpobj(ogmptr,objno);
-                    pgmlobj(objptr);
-                    prfmsg(S11M05,objptr->name);
-                    outprf(ogmptr->modno);
-                    prfmsg(S11M06,ogmptr->altnam,hisher(ogmptr),objptr->name);
-                    outprf(usrnum);
-                    sndbt2();
-               }
-          }
-     }
-}
-
-static VOID
-spl012(VOID)                       /* spell #12 routine                    */
-{
-     if (chkstf()) {
-          prfmsg(S12M00,ogmptr->altnam,ogmptr->spts);
-          outprf(usrnum);
-          prfmsg(S12M01,gmpptr->altnam);
-          outprf(ogmptr->modno);
-          prfmsg(S12M02,gmpptr->altnam,ogmptr->altnam);
-          sndbt2();
-     }
-}
-
-static VOID
-spl013(VOID)                       /* spell #13 routine                    */
-{
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO] || ogmptr->nspells == 0) {
-               msgutl3(S13M00,S13M01,S13M02);
-          }
-          else {
-               ogmptr->nspells=0;
-               msgutl3(S13M03,S13M04,S13M05);
-          }
-     }
-}
-
-static VOID
-spl014(VOID)                       /* spell #14 routine                    */
-{
-     INT i;
-
-     i=genrdn(0,218);
-     prfmsg(S14M00);
-     outprf(usrnum);
-     prfmsg(S14M01,gmpptr->altnam,kheshe(gmpptr));
-     sndoth();
-     remvgp(gmpptr,"vanished in a blue light");
-     entrgp(i,gmpptr,"appeared in a blue");
-}
-
-static VOID
-spl015(VOID)                       /* spell #15 routine                    */
-{
-     msgutl2(S15M00,S15M01);
-     gmpptr->hitpts+=25;
-     if (gmpptr->hitpts > gmpptr->level*4) {
-          gmpptr->hitpts=gmpptr->level*4;
-     }
-}
-
-static VOID
-spl016(VOID)                       /* spell #16 routine                    */
-{
-     prfmsg(S16M00);
-     outprf(usrnum);
-     prfmsg(S16M01,gmpptr->altnam);
-     sndoth();
-     chgbod("Some pegasus","pegasus",PEGASU,2);
-}
-
-static VOID
-spl017(VOID)                       /* spell #17 routine                    */
-{
-     striker(4,FIRPRO,0,S17M00);
-}
-
-static VOID
-spl018(VOID)                       /* spell #18 routine                    */
-{
-     msgutl2(S18M00,S18M01);
-     masshitr(26,ICEPRO,S18M02,S18M03,S18M04,0,2);
-}
-
-static VOID
-spl019(VOID)                       /* spell #19 routine                    */
-{
-     striker(16,ICEPRO,1,S19M00);
-}
-
-static VOID
-spl020(VOID)                       /* spell #20 routine                    */
-{
-     msgutl2(S20M00,S20M01);
-     masshitr(12,ICEPRO,S20M02,S20M03,S20M04,0,1);
-}
-
-static VOID
-spl021(VOID)                       /* spell #21 routine                    */
-{
-     striker(22,FIRPRO,1,S21M00);
-}
-
-static VOID
-spl022(VOID)                       /* spell #22 routine                    */
-{
-     striker(18,LIGPRO,2,S22M00);
-}
-
-static VOID
-spl023(VOID)                       /* spell #23 routine                    */
-{
-     INT i;
-
-     if (margc == 2) {
-          youmsg(OBJM07);
-          sndutl("failing at spellcasting.");
-     }
-     else {
-          i=atoi(margv[2]);
-          if (i < 0 || i > 218) {
-               prfmsg(S23M00);
-               outprf(usrnum);
-               prfmsg(S23M01,gmpptr->altnam,kheshe(gmpptr));
-               sndoth();
-          }
-          else {
-               prfmsg(S23M02);
-               outprf(usrnum);
-               prfmsg(S23M03,gmpptr->altnam);
-               remvgp(gmpptr,"vanished in a red cloud");
-               entrgp(i,gmpptr,"appeared in a red cloud");
-          }
-     }
-}
-
-static VOID
-spl024(VOID)                       /* spell #24 routine                    */
-{
-     prfmsg(S24M00);
-     outprf(usrnum);
-     prfmsg(S24M01,gmpptr->altnam);
-     sndoth();
-     chgbod("Some psuedo dragon","psuedo dragon",PDRAGN,2);
-}
-
-static VOID
-spl025(VOID)                       /* spell #25 routine                    */
-{
-     gmpptr->charms[OBJPRO]=(2*2);
-     msgutl2(S25M00,S25M01);
-}
-
-static VOID
-spl026(VOID)                       /* spell #26 routine                    */
-{
-     gmpptr->charms[ICEPRO]=(2*8);
-     msgutl2(S26M00,S26M01);
-}
-
-static VOID
-spl027(VOID)                       /* spell #27 routine                    */
-{
-     if ((objptr=fgmpobj("opal")) != NULL) {
-          tgmpobj(objno);
-          prf("...Your opal suddenly disappears!***\r");
-          outprf(usrnum);
-          msgutl2(S27M00,S27M01);
-          masshitr(32,LIGPRO,S27M02,S27M03,S27M04,1,2);
-     }
-     else {
-          msgutl2(MISS00,MISS01);
-     }
-}
-
-static VOID
-spl028(VOID)                       /* spell #28 routine                    */
-{
-     if (chkstf()) {
-          if ((objptr=fgmpobj("bloodstone")) != NULL) {
-               tgmpobj(objno);
-               ogmptr->charms[FIRPRO]=0;
-               ogmptr->charms[ICEPRO]=0;
-               ogmptr->charms[LIGPRO]=0;
-               ogmptr->charms[OBJPRO]=0;
-               prfmsg(S28M00,ogmptr->altnam,ogmptr->altnam,kheshe(ogmptr));
-               outprf(usrnum);
-               prfmsg(S28M01,gmpptr->altnam);
-               outprf(ogmptr->modno);
-               prfmsg(S28M02,ogmptr->altnam,kheshe(ogmptr),
-                             ogmptr->altnam,ogmptr->altnam);
-               sndbt2();
-          }
-          else {
-               msgutl2(MISS00,MISS01);
-          }
-     }
-}
-
-static VOID
-spl029(VOID)                       /* spell #29 routine                    */
-{
-     striker(24,LIGPRO,2,S29M00);
-}
-
-static VOID
-spl030(VOID)                       /* spell #30 routine                    */
-{
-     msgutl2(S30M00,S30M01);
-     masshitr(16,LIGPRO,S30M02,S30M03,S30M04,0,2);
-}
-
-static VOID
-spl031(VOID)                       /* spell #31 routine                    */
-{
-     msgutl2(S31M00,S31M01);
-     masshitr(22,FIRPRO,S31M02,S31M03,S31M04,0,2);
-}
-
-static VOID
-spl032(VOID)                       /* spell #32 routine                    */
-{
-     striker(10,FIRPRO,1,S32M00);
-}
-
-static VOID
-spl033(VOID)                       /* spell #33 routine                    */
-{
-     gmpptr->charms[ICEPRO]=(2*3);
-     msgutl2(S33M00,S33M01);
-}
-
-static VOID
-spl034(VOID)                       /* spell #34 routine                    */
-{
-     if (chkstf()) {
-          prfmsg(S34M00,ogmptr->hitpts);
-          outprf(usrnum);
-          prfmsg(S34M01,gmpptr->altnam);
-          outprf(ogmptr->modno);
-          prfmsg(S34M02,gmpptr->altnam,ogmptr->altnam);
-          sndbt2();
-     }
-}
-
-static VOID
-spl035(VOID)                       /* spell #35 routine                    */
-{
-     gmpptr->charms[FIRPRO]=(2*8);
-     msgutl2(S35M00,S35M01);
-}
-
-static VOID
-spl036(VOID)                       /* spell #36 routine                    */
-{
-     if ((objptr=fgmpobj("sapphire")) != NULL) {
-          tgmpobj(objno);
-          gmpptr->charms[FIRPRO]=(2*4);
-          gmpptr->charms[ICEPRO]=(2*4);
-          gmpptr->charms[LIGPRO]=(2*4);
-          gmpptr->charms[OBJPRO]=(2*4);
-          prfmsg(S36M00);
-          outprf(usrnum);
-          prfmsg(S36M01,gmpptr->altnam,gmpptr->altnam,hisher(gmpptr),
-                        gmpptr->altnam,himher(gmpptr));
-          sndoth();
-     }
-     else {
-          msgutl2(MISS00,MISS01);
-     }
-}
-
-static VOID
-spl037(VOID)                       /* spell #37 routine                    */
-{
-     msgutl2(S37M00,S37M01);
-     masshitr(20,ICEPRO,S37M02,S37M03,S37M04,1,2);
-}
-
-static VOID
-spl038(VOID)                       /* spell #38 routine                    */
-{
-     gmpptr->charms[CINVIS]=(2*8);
-     msgutl2(S38M00,S38M01);
-}
-
-static VOID
-spl039(VOID)                       /* spell #39 routine                    */
-{
-     gmpptr->charms[CINVIS]=(2*4);
-     msgutl2(S39M00,S39M01);
-}
-
-static VOID
-spl040(VOID)                       /* spell #40 routine                    */
-{
-     striker(6,ICEPRO,0,S40M00);
-}
-
-static VOID
-spl041(VOID)                       /* spell #41 routine                    */
-{
-     gmpptr->charms[OBJPRO]=(2*3);
-     msgutl2(S41M00,S41M01);
-}
-
-static VOID
-spl042(VOID)                       /* spell #42 routine                    */
-{
-     INT i;
-
-     btuxmt(usrnum, YOUCASTSPELL);
-     for (i=0 ; i < gmlptr->nlobjs ; ) {
-          if (gmlptr->lcobjs[i]->flags&PICKUP) {
-               prf("***\rThe %s %s vanishes!\r",
-                   gmlptr->lcobjs[i]->name,gmlptr->brfdes);
-               sndloc(gmpptr->gamloc);
-               tgmlobj(i);
-          }
-          else {
-               i++;
-          }
-     }
-}
-
-static VOID
-spl043(VOID)                       /* spell #43 routine                    */
-{
-     msgutl2(S43M00,S43M01);
-     gmpptr->hitpts+=4;
-     if (gmpptr->hitpts > gmpptr->level*4) {
-          gmpptr->hitpts=gmpptr->level*4;
-     }
-}
-
-static VOID
-spl044(VOID)                       /* spell #44 routine                    */
-{
-     INT i;
-     INT n=0;
-     struct spell **pspells;
-
-     (VOID)n;
-     if (chkstf()) {
-          prfmsg(S44M00,ogmptr->altnam);
-          pspells=ogmptr->spells;
-          switch (n=ogmptr->nspells) {
-          case 0:
-               prf("no spells");
-               break;
-          case 1:
-               prf("\"%s\"",pspells[0]->name);
-               break;
-          case 2:
-               prf("\"%s\" and \"%s\"",pspells[0]->name,pspells[1]->name);
-               break;
-          default:
-               for (i=0 ; i < n-1 ; i++) {
-                    prf("\"%s\", ",pspells[i]->name);
-               }
-               prf("and \"%s\"",pspells[i]->name);
-          }
-          prf(" memorized.\r");
-          outprf(usrnum);
-          prfmsg(S44M01,gmpptr->altnam);
-          outprf(ogmptr->modno);
-          prfmsg(S44M02,gmpptr->altnam,ogmptr->altnam);
-          sndbt2();
-     }
-}
-
-static VOID
-spl045(VOID)                       /* spell #45 routine                    */
-{
-     prfmsg(S45M00);
-     outprf(usrnum);
-     prfmsg(S45M01,gmpptr->altnam);
-     sndoth();
-     chgbod("Some Unseen Force","Unseen Force",INVISF,4);
-}
-
-static VOID
-spl046(VOID)                       /* spell #46 routine                    */
-{
-     if (margc < 3) {
-          youmsg(OBJM07);
-     }
-     else if (!fgamgp(margv[2]) || ogmptr->charms[OBJPRO]) {
-          youmsg(KSPM03);
-     }
-     else {
-          prfmsg(KSPM04);
-          setmbk(klmb);
-          prfmsg(lcrous[ogmptr->gamloc].londes);
-          setmbk(kmb);
-          prfmsg(KSPM05);
-          outprf(usrnum);
-          prfmsg(KSPM06);
-          outprf(ogmptr->modno);
-     }
-     prfmsg(KSPM07,gmpptr->altnam);
-     sndoth();
-}
-
-static VOID
-spl047(VOID)                       /* spell #48 routine                    */
-{
-     INT value=0;
-
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO] ||
-              ogmptr->npobjs == 0 || gmpptr->npobjs == MXPOBS) {
-               msgutl3(S47M00,S47M01,S47M00);
-          }
-          else {
-               prfmsg(S47M03,ogmptr->gpobjs[0]->name,ogmptr->altnam,
-                             ogmptr->gpobjs[0]->name);
-               outprf(usrnum);
-               prfmsg(S47M04,gmpptr->altnam,ogmptr->gpobjs[0]->name,
-                             ogmptr->gpobjs[0]->name,gmpptr->altnam);
-               outprf(ogmptr->modno);
-               prfmsg(S47M05,gmpptr->altnam,ogmptr->gpobjs[0]->name,
-                             ogmptr->altnam,ogmptr->gpobjs[0]->name,
-                             gmpptr->altnam);
-               sndbt2();
-               objptr=fndpobj(ogmptr,ogmptr->gpobjs[0]->name);
-               takpobj(ogmptr,0);
-               pgmpobj(objptr,value);
-          }
-     }
-}
-
-static VOID
-spl048(VOID)                       /* spell #48 routine                    */
-{
-     striker(2,OBJPRO,0,S48M00);
-}
-
-static VOID
-spl049(VOID)                       /* spell #49 routine                    */
-{
-     gmpptr->charms[ICEPRO]=(2*10);
-     msgutl2(S49M00,S49M01);
-}
-
-static VOID
-spl050(VOID)                       /* spell #50 routine                    */
-{
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO] || ogmptr->spts == 0) {
-               msgutl3(S50M00,S50M01,S50M02);
-          }
-          else {
-               ogmptr->spts-=16;
-               if (ogmptr->spts < 0) {
-                    ogmptr->spts=0;
-               }
-               msgutl3(S50M03,S50M04,S50M05);
-          }
-     }
-}
-
-static VOID
-spl051(VOID)                       /* spell #51 routine                    */
-{
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO] || ogmptr->nspells == 0) {
-               msgutl3(S51M00,S51M01,S51M02);
-          }
-          else {
-               ogmptr->nspells--;
-               msgutl3(S51M03,S51M04,S51M05);
-          }
-     }
-}
-
-static VOID
-spl052(VOID)                       /* spell #52 routine                    */
-{
-     msgutl2(S52M00,S52M01);
-     masshitr(26,FIRPRO,S52M02,S52M03,S52M04,1,2);
-}
-
-static VOID
-spl053(VOID)                       /* spell #53 routine                    */
-{
-     gmpptr->charms[FIRPRO]=(2*3);
-     msgutl2(S53M00,S53M01);
-}
-
-static VOID
-spl054(VOID)                       /* spell #54 routine                    */
-{
-     striker(20,ICEPRO,2,S54M00);
-}
-
-static VOID
-spl055(VOID)                       /* spell #55 routine                    */
-{
-     gmpptr->charms[LIGPRO]=(2*3);
-     msgutl2(S55M00,S55M01);
-}
-
-static VOID
-spl056(VOID)                       /* spell #56 routine                    */
-{
-     gmpptr->charms[LIGPRO]=(2*10);
-     msgutl2(S56M00,S56M01);
-}
-
-static VOID
-spl057(VOID)                       /* spell #57 routine                    */
-{
-     if (chkstf()) {
-          if (ogmptr->charms[OBJPRO] || ogmptr->spts == 0) {
-               msgutl3(S57M00,S57M01,S57M02);
-          }
-          else {
-               ogmptr->spts-=8;
-               if (ogmptr->spts < 0) {
-                    ogmptr->spts=0;
-               }
-               msgutl3(S57M03,S57M04,S57M05);
-          }
-     }
-}
-
-static VOID
-spl058(VOID)                       /* spell #58 routine                    */
-{
-     msgutl2(S58M00,S58M01);
-     gmpptr->hitpts+=12;
-     if (gmpptr->hitpts > gmpptr->level*4) {
-          gmpptr->hitpts=gmpptr->level*4;
-     }
-}
-
-static VOID
-spl059(VOID)                       /* spell #59 routine                    */
-{
-     INT i;
-
-     if ((objptr=fgmpobj("rose")) != NULL) {
-          prfmsg(S59M00);
-          outprf(usrnum);
-          prfmsg(S59M01,gmpptr->altnam);
-          sndoth();
-          prfmsg(S59M02);
-          sndgam();
-          prfmsg(S59M03);
-          sndloc(gmpptr->gamloc);
-          for (ogmptr=gmparr,i=0 ; i < nterms ; ogmptr++,i++) {
-               if (gmpptr->gamloc == ogmptr->gamloc) {
-                    if (ogmptr->level <=  3) {
-                         prfmsg(MERCYU);
-                         outprf(i);
-                         prfmsg(MERCYO,ogmptr->altnam);
-                         fnkysnd();
-                    }
-                    else {
-                         prfmsg(S59M04);
-                         outprf(i);
-                         prfmsg(S59M05,ogmptr->altnam,himher(ogmptr));
-                         fnkysnd();
-                         hitoth(50);
-                    }
-               }
-          }
-          tgmpobj(objno);
-          for (i=0 ; i < gmlptr->nlobjs ; ) {
-               if (gmlptr->lcobjs[i]->flags&PICKUP) {
-                    tgmlobj(i);
-               }
-               else {
-                    i++;
-               }
-          }
-
-     }
-     else {
-          msgutl2(MISS00,MISS01);
-     }
-}
-
-static VOID
-spl060(VOID)                       /* spell #60 routine                    */
-{
-     gmpptr->charms[LIGPRO]=(2*8);
-     msgutl2(S60M00,S60M01);
-}
-
-static VOID
-spl061(VOID)                       /* spell #61 routine                    */
-{
-     if ((objptr=fgmpobj("diamond")) != NULL) {
-          youmsg(KSPM08);
-          msgutl2(S61M00,S61M01);
-          masshitr(32,FIRPRO,S61M02,S61M03,S61M04,0,2);
-          tgmpobj(objno);
-     }
-     else {
-          msgutl2(MISS00,MISS01);
-     }
-}
-
-static VOID
-spl062(VOID)                       /* spell #62 routine                    */
-{
-     prfmsg(S62M00);
-     outprf(usrnum);
-     prfmsg(S62M01,gmpptr->altnam);
-     sndoth();
-     chgbod("Some willowisp","willowisp",WILLOW,2);
-}
-
-static VOID
-spl063(VOID)                       /* spell #63 routine                    */
-{
-     prfmsg(S63M00,gmpptr->gamloc);
-     outprf(usrnum);
-     prfmsg(S63M01,gmpptr->altnam,hisher(gmpptr));
-     sndoth();
-}
-
-static VOID
-spl064(VOID)                       /* spell #64 routine                    */
-{
-     gmpptr->charms[FIRPRO]=(2*10);
-     msgutl2(S64M00,S64M01);
-}
-
-static VOID
-spl065(VOID)                       /* spell #65 routine                    */
-{
-     if (chkstf()) {
-          prfmsg(S65M00,ogmptr->plyrid);
-          outprf(usrnum);
-          prfmsg(S65M01,gmpptr->altnam);
-          outprf(ogmptr->modno);
-          prfmsg(S65M02,gmpptr->altnam,ogmptr->altnam);
-          sndbt2();
-     }
-}
-
-static VOID
-spl066(VOID)                       /* spell #66 routine                    */
-{
-     striker(8,LIGPRO,1,S66M00);
-}
-
-static VOID
-spl067(VOID)                       /* spell #67 routine                    */
-{
-     INT i;
-
-     if (margc == 2) {
-          youmsg(KSPM03);
-          sndutl("failing at spellcasting.");
-     }
-     else if (!fgamgp(margv[2])) {
-          prfmsg(S67M00);
-          outprf(usrnum);
-          prfmsg(S67M01,gmpptr->altnam,hisher(gmpptr),gmpptr->altnam,
-                        gmpptr->altnam);
-          sndoth();
-          ogmptr=gmpptr;
-          i=genrdn(20,40);
-          hitoth(i);
-     }
-     else {
-          prfmsg(S67M02);
-          outprf(usrnum);
-          prfmsg(S67M03,gmpptr->altnam,hisher(gmpptr));
-          sndoth();
-          prfmsg(S67M04);
-          sndloc(ogmptr->gamloc);
-          if (!(ogmptr->charms[OBJPRO]) && genrdn(0,101) > 10) {
-               prfmsg(S67M05);
-               outprf(ogmptr->modno);
-               prfmsg(S67M06,ogmptr->altnam,himher(ogmptr));
-               sndnoth(ogmptr->gamloc);
-               i=genrdn(20,40);
-               hitoth(i);
-          }
-          else {
-               prfmsg(S67M08);
-               outprf(ogmptr->modno);
-               prfmsg(S67M09,ogmptr->altnam);
-               sndnoth(ogmptr->gamloc);
-          }
-     }
-}
-
-static struct spell *
-fsbspl(                            /* search for spell in spell array      */
-CHAR *stgptr,
-struct spell table[],
-INT length)
-{
-     INT cond;
-     struct spell *low;
-     struct spell *mid;
-     struct spell *high;
+STATIC struct spell *
+fsbspl(stgptr,table,length)        /* search for spell in spell array      */
+char *stgptr;
+struct spell table[];
+int length;
+{
+     int cond;
+     struct spell *low,*mid,*high;
 
      low=&table[0];
      high=&table[length-1];
      while (low <= high) {
-          mid=low+((INT)(high-low))/2;
+          mid=low+((int)(high-low))/2;
           if ((cond=stricmp(stgptr,mid->name)) < 0) {
                if (mid == low) {
                     break;
@@ -1306,11 +1248,11 @@ INT length)
      return(NULL);
 }
 
-static VOID
-fnkysnd(VOID)                      /* send a message to othusn as a usrnum */
+STATIC void
+fnkysnd(void)                      /* send a message to othusn as a usrnum */
 {
-     INT hldusn;
      struct gmplyr *dumptr;
+     int hldusn;
 
      dumptr=gmpptr;
      hldusn=usrnum;
@@ -1321,9 +1263,9 @@ fnkysnd(VOID)                      /* send a message to othusn as a usrnum */
      usrnum=hldusn;
 }
 
-static struct spell *
-splchk(                            /* check ptr to spell if stg is valid   */
-CHAR *stg)
+STATIC struct spell *
+splchk(stg)                        /* check ptr to spell if stg is valid   */
+char *stg;
 {
      for (splno=0 ; splno < gmpptr->nspells ; splno++) {
           if (sameas(stg,gmpptr->spells[splno]->name)) {
@@ -1333,41 +1275,39 @@ CHAR *stg)
      return(NULL);
 }
 
-static VOID
-rmvspl(                            /* remove spell from users memorized one*/
-struct gmplyr *gp,
-INT spell)
+STATIC void
+rmvspl(gp,spell)                   /* remove spell from users memorized one*/
+struct gmplyr *gp;
+int spell;
 {
      if (--(gp->nspells) != spell) {
           gp->spells[spell]=gp->spells[gp->nspells];
      }
 }
 
-static VOID
-addspl(                            /* add spell to users memorized ones    */
-struct gmplyr *gp,
-struct spell *spell)
+STATIC void
+addspl(gp,spell)                   /* add spell to users memorized ones    */
+struct gmplyr *gp;
+struct spell *spell;
 {
      gp->spells[(gp->nspells)++]=spell;
 }
 
-VOID
-shwpsp(VOID)                       /* show user the spells they memorized  */
+void
+shwpsp(void)                       /* show user the spells they memorized  */
 {
      prf("...You currently have ");
      shwsutl(gmpptr);
      outprf(usrnum);
 }
 
-static VOID
-shwsutl(                           /* display the list of spells memorized */
-struct gmplyr *gp)
+STATIC void
+shwsutl(gp)                        /* display the list of spells memorized */
+struct gmplyr *gp;
 {
-     INT i;
-     INT n=0;
+     int i,n;
      struct spell **pspells;
 
-     (VOID)n;
      pspells=gp->spells;
      switch (n=gp->nspells) {
      case 0:
@@ -1390,15 +1330,12 @@ struct gmplyr *gp)
                                                    titles[gmpptr->level]);
 }
 
-VOID
-seesbk(VOID)                       /* show a user their spellbook          */
+void
+seesbk(void)                       /* show a user their spellbook          */
 {
-     INT i;
-     INT nprfs;
-     INT j;
-     INT prflmt;
-     INT msg;
-     CHAR prfspl[NGSPLS+2][10];
+     int msg=SBOOK1;
+     int i,nprfs,j,prflmt;
+     char prfspl[NGSPLS+2][10];
 
      setmem(prfspl,(NGSPLS+2)*10,0);
      for (i=0,nprfs=0 ; i < NGSPLS ; i++) {
@@ -1444,10 +1381,10 @@ seesbk(VOID)                       /* show a user their spellbook          */
      outprf(usrnum);
 }
 
-VOID
-memori(VOID)                       /* memorize a spell if possible         */
+void
+memori(void)                       /* memorize a spell if possible         */
 {
-     INT j=0;
+     int j=0;
      struct spell *ptr;
 
      if ((ptr=fsbspl(margv[1],spells,SPASIZ)) != NULL) {
@@ -1487,9 +1424,9 @@ memori(VOID)                       /* memorize a spell if possible         */
      }
 }
 
-static VOID
-memutl(                            /* memorize a spell if possible         */
-struct spell *sptr)
+STATIC void
+memutl(sptr)                       /* memorize a spell if possible         */
+struct spell *sptr;
 {
      if (gmpptr->nspells >= MAXSPL) {
           prfmsg(LOSSPL,sptr->name,gmpptr->spells[MAXSPL-1]->name);
@@ -1505,8 +1442,8 @@ struct spell *sptr)
      sndoth();
 }
 
-VOID
-caster(VOID)                       /* cast a spell if possible             */
+void
+caster(void)                       /* cast a spell if possible             */
 {
      if (margc == 1) {
           youmsg(OBJM07);
@@ -1527,16 +1464,16 @@ caster(VOID)                       /* cast a spell if possible             */
      }
      else {
           rmvspl(gmpptr,splno);              /* remove spell from player */
-          gmpptr->spts-=(SHORT)splptr->level;       /* remove spell points */
+          gmpptr->spts-=splptr->level;       /* remove spell points */
           (*(splptr->splrou))();             /* call spell's routine */
      }
 }
 
-static VOID
-sndnoth(                           /* send messages to users in room loc   */
-INT loc)
+STATIC void
+sndnoth(loc)                       /* send messages to users in room loc   */
+int loc;
 {
-     INT i;
+     int i;
      struct gmplyr *utlgp;
 
      for (utlgp=gmparr,i=0 ; i < nterms ; utlgp++,i++) {
@@ -1546,3 +1483,4 @@ INT loc)
      }
      clrprf();
 }
+

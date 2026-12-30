@@ -1,89 +1,51 @@
-/*****************************************************************************
- *                                                                           *
- *   KYRANDIA, Fantasy-world of Legends                     Version 7.20     *
- *                                                                           *
- *   KYRSYSP.C (KSYSOP.C) - Sysop Editor for KYRANDIA User File              *
- *                                                                           *
- *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88     *
- *                                    6.00 Converstion - E. Bush 3/12/92     *
- *                 (v7.1) Worldgroup 3.2 Conversion - R. Hadsall 4/24/2021   *
- *                   (v7.2) Major BBS 10 Conversion - R. Hadsall 4/18/2023   *
- *                                                                           *
- * Copyright (C) 1988-2024 Rick Hadsall.  All Rights Reserved.               *
- *                                                                           *
- * This program is free software: you can redistribute it and/or modify      *
- * it under the terms of the GNU Affero General Public License as published  *
- * by the Free Software Foundation, either version 3 of the License, or      *
- * (at your option) any later version.                                       *
- *                                                                           *
- * This program is distributed in the hope that it will be useful,           *
- * but WITHOUT ANY WARRANTY; without even the implied warranty of            *
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the              *
- * GNU Affero General Public License for more details.                       *
- *                                                                           *
- * You should have received a copy of the GNU Affero General Public License  *
- * along with this program. If not, see <https://www.gnu.org/licenses/>.     *
- *                                                                           *
- * Additional Terms for Contributors:                                        *
- * 1. By contributing to this project, you agree to assign all right, title, *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies.                              *
- * 2. You grant Rick Hadsall and Elwynor Technologies a non-exclusive,       *
- *    royalty-free, worldwide license to use, reproduce, prepare derivative  *
- *    works of, publicly display, publicly perform, sublicense, and          *
- *    distribute your contributions                                          *
- * 3. You represent that you have the legal right to make your contributions *
- *    and that the contributions do not infringe any third-party rights.     *
- * 4. Rick Hadsall and Elwynor Technologies are not obligated to incorporate *
- *    any contributions into the project.                                    *
- * 5. This project is licensed under the AGPL v3, and any derivative works   *
- *    must also be licensed under the AGPL v3.                               *
- * 6. If you create an entirely new project (a fork) based on this work, it  *
- *    must also be licensed under the AGPL v3, you assign all right, title,  *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies, and you must include these   *
- *    additional terms in your project's LICENSE file(s).                    *
- *                                                                           *
- * By contributing to this project, you agree to these terms.                *
- *                                                                           *
- *****************************************************************************/
+/***************************************************************************
+ *                                                                         *
+ *   KYRANDIA, Fantasy-world of Legends                     Version 7.00   *
+ *                                                                         *
+ *   Copyright (C) 1988-1992 GALACTICOMM, Inc.    All Rights Reserved.     *
+ *                                                                         *
+ *   KYRSYSP.C (KSYSOP.C) - Sysop Editor for KYRANDIA User File            *
+ *                                                                         *
+ *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88   *
+ *                                                                         *
+ ***************************************************************************/
 
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
 #include "kyrspls.h"
 #undef LEVEL6
-#include "mstkyrs.h"
+#include "galkyrs.h"
 #undef LEVEL6
-#include "mstkyrm.h"
+#include "galkyrm.h"
 
-static VOID kyrawho(VOID);
-static VOID kyramnu(VOID);
-static VOID kyrdsp(VOID);
-static VOID kyrchg(VOID);
-static VOID instchg(CHAR *,CHAR *,LONG);
-static VOID gi_kyrspl(VOID);
-static CHAR kyryn(INT);
-static VOID chgspl(INT);
-static VOID kyrsav(VOID);
-static VOID beusr(INT);
-static VOID injax(VOID);
-static VOID kpmt(INT);
+STATIC void kyrawho(void);
+STATIC void kyramnu(void);
+STATIC void kyrdsp(void);
+STATIC void kyrchg(void);
+STATIC void instchg(char *altnam,char *attnam,long flag);
+STATIC void gi_kyrspl(void);
+STATIC char kyryn(int i);
+STATIC void chgspl(int num);
+STATIC void kyrsav(void);
+STATIC void beusr(int usn);
+STATIC void injax(void);
+STATIC void kpmt(int news);
 
-INT kinuse,kyrasub,grp;
+int kinuse,kyrasub,grp;
 
-static CHAR uid[UIDSIZ];
+static
+char uid[UIDSIZ];
 
-VOID
-kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
+void
+kyraedit(void)                     /* Main Entry for Kyrandia Editor       */
 {
-     INT i;
-     INT j;
+     int i,j;
 
      setmbk(ksmb);
      switch (kyrasub) {
      case 0:
-          kyrply=(struct gmplyr *)KYALLOC(sizeof(struct gmplyr));
+          kyrply=(struct gmplyr *)alcmem(sizeof(struct gmplyr));
           kpmt(KYREDT);
           btumil(usrnum,UIDSIZ-1);
           usrptr->substt=90;
@@ -135,12 +97,12 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
                prfmsg(EDT002);
           }
           else {
-               kyrply->level=(SHORT)i;
+               kyrply->level=i;
                if (kyrply->flags&FEMALE) {
-                    kyrply->nmpdes=FDES00+(SHORT)i-1;
+                    kyrply->nmpdes=FDES00+i-1;
                }
                else {
-                    kyrply->nmpdes=MDES00+(SHORT)i-1;
+                    kyrply->nmpdes=MDES00+i-1;
                }
                kyrply->hitpts=4*kyrply->level;
                kyrply->spts=2*kyrply->level;
@@ -159,7 +121,7 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
                prfmsg(EDT003);
           }
           else {
-               kyrply->pgploc=(SHORT)i;
+               kyrply->pgploc=i;
                kyrdsp();
           }
           break;
@@ -167,12 +129,12 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
           if (!margc) {
                kyrdsp();
           }
-          else if ((i=(SHORT)atoi(margv[0])) < 1 || i > 32766) {
+          else if ((i=atoi(margv[0])) < 1 || i > 32766) {
                prfmsg(BADCHO);
                prfmsg(EDT004);
           }
           else {
-               kyrply->gold=(USHORT)i;
+               kyrply->gold=(unsigned)i;
                kyrdsp();
           }
           break;
@@ -185,7 +147,7 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
                prfmsg(EDT005);
           }
           else {
-               kyrply->spts=(i > (kyrply->level*2) ? kyrply->level*2 : (SHORT)i);
+               kyrply->spts=(i > (kyrply->level*2) ? kyrply->level*2 : i);
                kyrdsp();
           }
           break;
@@ -198,7 +160,7 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
                prfmsg(EDT006);
           }
           else {
-               kyrply->hitpts=(i > (kyrply->level*4) ? kyrply->level*4 : (SHORT)i);
+               kyrply->hitpts=(i > (kyrply->level*4) ? kyrply->level*4 : i);
                kyrdsp();
           }
           break;
@@ -238,7 +200,7 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
                          kyrply->gpobjs[j]=NULL;
                     }
                }
-               kyrply->npobjs=(SHORT)i;
+               kyrply->npobjs=i;
                kyrdsp();
           }
           break;
@@ -260,7 +222,7 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
                prfmsg(kyrasub);
           }
           else {
-               kyrply->charms[grp]=(SHORT)i;
+               kyrply->charms[grp]=i;
                kyrdsp();
           }
           break;
@@ -298,7 +260,7 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
                prfmsg(kyrasub);
           }
           else {
-               kyrply->gemidx=(SHORT)i;
+               kyrply->gemidx=i;
                kyrdsp();
           }
           break;
@@ -311,7 +273,7 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
                prfmsg(kyrasub);
           }
           else {
-               kyrply->stumpi=(SHORT)i;
+               kyrply->stumpi=i;
                kyrdsp();
           }
           break;
@@ -339,14 +301,15 @@ kyraedit(VOID)                     /* Main Entry for Kyrandia Editor       */
      outprf(usrnum);
 }
 
-static VOID
-kyrawho(VOID)                      /* Select User to Edit or Exit to game  */
+STATIC void
+kyrawho(void)                      /* Select User to Edit or Exit to game  */
 {
+
      if (!margc) {
           prfmsg(KYREDT);
      }
      else if (sameas(margv[0],"x")) {
-          KYFREE(kyrply);
+          free(kyrply);
           btupmt(usrnum,'>');
           btuxmt(usrnum,kyratr);
           entrgp(gmpptr->pgploc,gmpptr,"flown down from the heavens on a golden chariot");
@@ -365,8 +328,8 @@ kyrawho(VOID)                      /* Select User to Edit or Exit to game  */
                btumil(usrnum,DFTIMX);
           }
           else {
-               dfaSetBlk(kbb);
-               if (dfaAcqEQ(kyrply,uid,0)) {
+               setbtv(kbb);
+               if (acqbtv(kyrply,uid,0)) {
                     gi_rest4p(kyrply);
                     kpmt(KYRMNU);
                     btumil(usrnum,DFTIMX);
@@ -380,8 +343,8 @@ kyrawho(VOID)                      /* Select User to Edit or Exit to game  */
      }
 }
 
-static VOID
-kyramnu(VOID)                      /* Do what to the user selected?        */
+STATIC void
+kyramnu(void)                      /* Do what to the user selected?        */
 {
      if (!margc) {
           kpmt(KYRMNU);
@@ -409,10 +372,10 @@ kyramnu(VOID)                      /* Do what to the user selected?        */
      }
 }
 
-static VOID
-kyrdsp(VOID)                       /* Display the users account info       */
+STATIC void
+kyrdsp(void)                       /* Display the users account info       */
 {
-     INT i;
+     int i;
 
      prfmsg(KYRAC1,kyrply->plyrid,kyrply->altnam,kyrply->attnam,
                    kyrply->level,kyrply->pgploc,gmlocs[kyrply->pgploc].brfdes,
@@ -435,10 +398,10 @@ kyrdsp(VOID)                       /* Display the users account info       */
      kpmt(CHGWCH);
 }
 
-static VOID
-kyrchg(VOID)                       /* Change what aspect of the account    */
+STATIC void
+kyrchg(void)                       /* Change what aspect of the account    */
 {
-     INT i;
+     int i;
 
      if (!margc) {
           prfmsg(CHGWCH);
@@ -468,11 +431,10 @@ kyrchg(VOID)                       /* Change what aspect of the account    */
      }
 }
 
-static VOID
-instchg(                           /* Change the users alternate names     */
-CHAR *altnam,
-CHAR *attnam,
-LONG flag)
+STATIC void
+instchg(altnam,attnam,flag)        /* Change the users alternate names     */
+char *altnam,*attnam;
+long flag;
 {
      strcpy(kyrply->altnam,altnam);
      strcpy(kyrply->attnam,attnam);
@@ -489,13 +451,12 @@ LONG flag)
      kyrdsp();
 }
 
-static VOID
-gi_kyrspl(VOID)                    /* Display the spells the user has      */
+STATIC void
+gi_kyrspl(void)                       /* Display the spells the user has      */
 {
-     INT i;
-     INT j;
-     INT k=1;
+     int i,j,k;
 
+     k=1;
      prf("\r");
      for (i=0 ; i < 13 ; i++) {
           for (j=0 ; j < 5 ; j++,k++) {
@@ -509,11 +470,11 @@ gi_kyrspl(VOID)                    /* Display the spells the user has      */
      prfmsg(KSPLS0);
 }
 
-static CHAR
-kyryn(                             /* Display a Y or N for a spell         */
-INT i)
+STATIC char
+kyryn(i)                           /* Display a Y or N for a spell         */
+int i;
 {
-     CHAR retval;
+     char retval;
 
      switch (spells[i].sbkref) {
      case 1:
@@ -539,16 +500,13 @@ INT i)
           else {
                retval='N';
           }
-          break;
-     default:
-         retval = ' '; // this is an error condition!
      }
      return(retval);
 }
 
-static VOID
-chgspl(                            /* Change the flags on a spell          */
-INT num)
+STATIC void
+chgspl(num)                        /* Change the flags on a spell          */
+int num;
 {
      num--;
      splptr=&spells[num];
@@ -580,16 +538,18 @@ INT num)
      }
 }
 
-static VOID
-kyrsav(VOID)                       /* Save changes back to the account     */
-{
-     INT hldusn;
 
-     dfaSetBlk(kbb);
+STATIC void
+kyrsav(void)                       /* Save changes back to the account     */
+{
+     int hldusn;
+     extern int kyrstt;
+
+     setbtv(kbb);
      if (!onsysn(kyrply->uidnam,1) || !(gmparr[othusn].flags&LOADED)) {
-          if (dfaAcqEQ(NULL,kyrply->uidnam,0)) {
+          if (acqbtv(NULL,kyrply->uidnam,0)) {
                gi_prep4d(kyrply);
-               dfaUpdate(kyrply);
+               updbtv(kyrply);
                prfmsg(RECUPD);
           }
           else {
@@ -603,9 +563,9 @@ kyrsav(VOID)                       /* Save changes back to the account     */
                injax();
           }
           movmem(kyrply,gmpptr,sizeof(struct gmplyr));
-          if (dfaAcqEQ(NULL,kyrply->uidnam,0)) {
+          if (acqbtv(NULL,kyrply->uidnam,0)) {
                gi_prep4d(kyrply);
-               dfaUpdate(kyrply);
+               updbtv(kyrply);
           }
           beusr(hldusn);
           setmbk(ksmb);
@@ -614,16 +574,16 @@ kyrsav(VOID)                       /* Save changes back to the account     */
      setmem(kyrply,sizeof(struct gmplyr),0);
 }
 
-static VOID
-beusr(                             /* act as a usrnum for a minute         */
-INT usn)
+STATIC void
+beusr(usn)                         /* act as a usrnum for a minute         */
+int usn;
 {
      curusr(usn);
      gmpptr=&gmparr[usrnum];
 }
 
-static VOID
-injax(VOID)                        /* inject an 'X' to current channel     */
+STATIC void
+injax(void)                        /* inject an 'X' to current channel     */
 {                                  /*    (re-prompt current text)          */
      usrptr->flags|=INJOIP;
      status=CRSTG;
@@ -634,9 +594,9 @@ injax(VOID)                        /* inject an 'X' to current channel     */
      usrptr->flags&=~INJOIP;
 }
 
-static VOID
-kpmt(                              /* Print generic prompts and set substt */
-INT news)
+STATIC void
+kpmt(news)                         /* Print generic prompts and set substt */
+int news;
 {
      switch (kyrasub=news) {
      case KYRMNU:
@@ -646,3 +606,4 @@ INT news)
           prfmsg(news);
      }
 }
+

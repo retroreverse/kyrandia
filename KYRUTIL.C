@@ -1,107 +1,69 @@
-/*****************************************************************************
- *                                                                           *
- *   KYRANDIA, Fantasy-world of Legends                     Version 7.20     *
- *                                                                           *
- *   KYRUTIL.C (KUTILS.C) - General low-level multi-player game utilities    *
- *                                                                           *
- *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88     *
- *                                    6.00 Converstion - E. Bush 3/12/92     *
- *                 (v7.1) Worldgroup 3.2 Conversion - R. Hadsall 4/24/2021   *
- *                   (v7.2) Major BBS 10 Conversion - R. Hadsall 4/18/2023   *
- *                                                                           *
- * Copyright (C) 1988-2024 Rick Hadsall.  All Rights Reserved.               *
- *                                                                           *
- * This program is free software: you can redistribute it and/or modify      *
- * it under the terms of the GNU Affero General Public License as published  *
- * by the Free Software Foundation, either version 3 of the License, or      *
- * (at your option) any later version.                                       *
- *                                                                           *
- * This program is distributed in the hope that it will be useful,           *
- * but WITHOUT ANY WARRANTY; without even the implied warranty of            *
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the              *
- * GNU Affero General Public License for more details.                       *
- *                                                                           *
- * You should have received a copy of the GNU Affero General Public License  *
- * along with this program. If not, see <https://www.gnu.org/licenses/>.     *
- *                                                                           *
- * Additional Terms for Contributors:                                        *
- * 1. By contributing to this project, you agree to assign all right, title, *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies.                              *
- * 2. You grant Rick Hadsall and Elwynor Technologies a non-exclusive,       *
- *    royalty-free, worldwide license to use, reproduce, prepare derivative  *
- *    works of, publicly display, publicly perform, sublicense, and          *
- *    distribute your contributions                                          *
- * 3. You represent that you have the legal right to make your contributions *
- *    and that the contributions do not infringe any third-party rights.     *
- * 4. Rick Hadsall and Elwynor Technologies are not obligated to incorporate *
- *    any contributions into the project.                                    *
- * 5. This project is licensed under the AGPL v3, and any derivative works   *
- *    must also be licensed under the AGPL v3.                               *
- * 6. If you create an entirely new project (a fork) based on this work, it  *
- *    must also be licensed under the AGPL v3, you assign all right, title,  *
- *    and interest, including all copyrights, in and to your contributions   *
- *    to Rick Hadsall and Elwynor Technologies, and you must include these   *
- *    additional terms in your project's LICENSE file(s).                    *
- *                                                                           *
- * By contributing to this project, you agree to these terms.                *
- *                                                                           *
- *****************************************************************************/
+/***************************************************************************
+ *                                                                         *
+ *   KYRANDIA, Fantasy-world of Legends                     Version 7.00   *
+ *                                                                         *
+ *   Copyright (C) 1988-1992 GALACTICOMM, Inc.    All Rights Reserved.     *
+ *                                                                         *
+ *   KYRUTIL.C (KUTILS.C) - General low-level multi-player game utilities  *
+ *                                                                         *
+ *   Designed/Programmed by: Scott Brinker & Richard Skurnick   03/18/88   *
+ *                                                                         *
+ ***************************************************************************/
 
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "kyrandia.h"
-#include "mstkyrm.h"
+#include "galkyrm.h"
 
-static struct utlgmp {        /* utility game-player structure             */
-     CHAR uidnam[APNSIZ];     /* player's name                             */
-     INT cinflg;              /* is player invisible? marker               */
+static
+struct utlgmp {               /* utility game-player structure             */
+     char uidnam[APNSIZ];     /* player's name                             */
+     int cinflg;              /* is player invisible? marker               */
 } *ugparr;                    /* array declaration                         */
+static
+int ugasiz;                   /* size of ugparr arry                       */
 
-static INT ugasiz;            /* size of ugparr arry                       */
-
-VOID
-iniutl(VOID)                       /* initialize utility routines array    */
+void
+iniutl(void)                       /* initialize utility routines array    */
 {
      ugparr=(struct utlgmp *)alczer(ugasiz=nterms*sizeof(struct utlgmp));
 }
 
-CHAR *
-himher(                            /* display "him/her" for filling a %s   */
-struct gmplyr *gp)
+char *
+himher(gp)                         /* display "him/her" for filling a %s   */
+struct gmplyr *gp;
 {
      return((gp->charms[ALTNAM]) ? "its" : ((gp->flags&FEMALE) ? "her" : "him"));
 }
 
-CHAR *
-kheshe(                            /* display "he/she" for filling a %s    */
-struct gmplyr *gp)
+char *
+kheshe(gp)                         /* display "he/she" for filling a %s    */
+struct gmplyr *gp;
 {
      return((gp->charms[ALTNAM]) ? "its" : ((gp->flags&FEMALE) ? "she" : "he"));
 }
 
-CHAR *
-hisher(                            /* display "his/her" for filling a %s   */
-struct gmplyr *gp)
+char *
+hisher(gp)                         /* display "his/her" for filling a %s   */
+struct gmplyr *gp;
 {
      return((gp->charms[ALTNAM]) ? "its" : ((gp->flags&FEMALE) ? "her" : "his"));
 }
 
-GBOOL
-ckinvs(                            /* check to see if someone is invisible */
-struct gmplyr *gp)
+int
+ckinvs(gp)                         /* check to see if someone is invisible */
+struct gmplyr *gp;
 {
      if (!(gp->flags&INVISF) || (gmpptr->charms[CINVIS])) {
-          return(TRUE);
+          return(1);
      }
-     return(FALSE);
+     return(0);
 }
 
-VOID
-sndoth(VOID)                       /* sen message to others in your room   */
+void
+sndoth(void)                       /* sen message to others in your room   */
 {
-     INT i;
-     INT loc;
+     int i,loc;
      struct gmplyr *utlgp;
 
      loc=gmpptr->gamloc;
@@ -115,32 +77,18 @@ sndoth(VOID)                       /* sen message to others in your room   */
      clrprf();
 }
 
-VOID
-sndutl(                            /* send a his/her message to others     */
-const char *stg)
+void
+sndutl(stg)                        /* send a his/her message to others     */
+char *stg;
 {
-    char* his_her_string = hisher(gmpptr);
-
-#ifdef __BUILDV10MODULE
-    // for The Major BBS V10+ (Visual Studio 2022) and the updated spr(const char *,...)
-    char* gendered_message = spr(stg, his_her_string);
-#else
-    // for Worldgroup 3.2 (Borland C/C++ 5.0) and the old spr(char *,...)
-    char* gendered_message = spr((CHAR*)stg, his_her_string);
-#endif
-
-    prf("***\r%s is %s\r", gmpptr->altnam, gendered_message);
-
-    //prf("***\r%s is %s\r",gmpptr->altnam,spr(stg,hisher(gmpptr)));
-    
-    sndoth();
+     prf("***\r%s is %s\r",gmpptr->altnam,spr(stg,hisher(gmpptr)));
+     sndoth();
 }
 
-VOID
-sndbt2(VOID)                       /* send a message to a room to all but  */
+void
+sndbt2(void)                       /* send a message to a room to all but  */
 {
-     INT i;
-     INT loc;
+     int i,loc;
      struct gmplyr *utlgp;
 
      loc=gmpptr->gamloc;
@@ -154,11 +102,11 @@ sndbt2(VOID)                       /* send a message to a room to all but  */
      clrprf();
 }
 
-VOID
-sndcgp(                            /* send a message to visible people     */
-struct gmplyr *gp)
+void
+sndcgp(gp)                         /* send a message to visible people     */
+struct gmplyr *gp;
 {
-     INT i,loc;
+     int i,loc;
      struct gmplyr *utlgp;
 
      loc=gp->gamloc;
@@ -174,11 +122,11 @@ struct gmplyr *gp)
      clrprf();
 }
 
-VOID
-sndloc(                            /* send a message to specified room     */
-INT loc)
+void
+sndloc(loc)                        /* send a message to specified room     */
+int loc;
 {
-     INT i;
+     int i;
      struct gmplyr *utlgp;
 
      for (utlgp=gmparr,i=0 ; i < nterms ; utlgp++,i++) {
@@ -189,8 +137,8 @@ INT loc)
      clrprf();
 }
 
-VOID
-sndnear(VOID)                      /* send message to closely located rooms*/
+void
+sndnear(void)                      /* send message to closely located rooms*/
 {
      if (gmlptr->gi_north != -1 && gmlptr->gi_north != gmpptr->gamloc) {
           sndloc(gmlptr->gi_north);
@@ -207,10 +155,10 @@ sndnear(VOID)                      /* send message to closely located rooms*/
      clrprf();
 }
 
-VOID
-sndgam(VOID)                       /* send message to everyone in the game */
+void
+sndgam(void)                       /* send message to everyone in the game */
 {
-     INT i;
+     int i;
      struct gmplyr *utlgp;
 
      for (utlgp=gmparr,i=0 ; i < nterms ; utlgp++,i++) {
@@ -221,10 +169,10 @@ sndgam(VOID)                       /* send message to everyone in the game */
      clrprf();
 }
 
-VOID
-remvgp(                            /* remove a user from the game          */
-struct gmplyr *gp,
-CHAR *rmvtxt)
+void
+remvgp(gp,rmvtxt)                  /* remove a user from the game          */
+struct gmplyr *gp;
+char *rmvtxt;
 {
      prf("***\r%s has just %s!\r",gp->altnam,rmvtxt);
      sndcgp(gp);
@@ -232,16 +180,16 @@ CHAR *rmvtxt)
      gp->gamloc=-1;
 }
 
-VOID
-entrgp(                            /* place a user into the game           */
-INT loc,
-struct gmplyr *gp,
-CHAR *enttxt)
+void
+entrgp(loc,gp,enttxt)              /* place a user into the game           */
+int loc;
+struct gmplyr *gp;
+char *enttxt;
 {
      if (loc < 0) {
           loc=0;
      }
-     gp->gamloc=gp->pgploc=(SHORT)loc;
+     gp->gamloc=gp->pgploc=loc;
      if (gp->flags&BRFSTF) {
           prf("...You're %s.\r",gmlocs[loc].brfdes);
      }
@@ -257,19 +205,18 @@ CHAR *enttxt)
      sndcgp(gp);
 }
 
-VOID
-locobjs(                           /* describe objects in a room           */
-INT locno)
+extern
+int zloc;
+
+void
+locobjs(locno)                     /* describe objects in a room           */
+int locno;
 {
-     INT i;
-     INT ntobjs;
-     INT ncobjs;
-     CHAR *olctxt;
+     int i,ntobjs,ncobjs;
+     char *olctxt;
      struct gamloc *objloc;
      struct gamobj **lcobjs;
      struct gamobj *vsobjs[MXLOBS];
-
-     memset(vsobjs, 0, sizeof(vsobjs));
 
      objloc=&gmlocs[locno];
      olctxt=objloc->objlds;
@@ -307,8 +254,8 @@ INT locno)
      }
 }
 
-VOID
-gi_invrou(VOID)                    /* main inventory handler               */
+void
+gi_invrou(void)                    /* main inventory handler               */
 {
      prf("...You have ");
      gi_invutl(gmpptr,1);
@@ -319,16 +266,14 @@ gi_invrou(VOID)                    /* main inventory handler               */
      }
 }
 
-VOID
-gi_invutl(                         /* display objects in user's inventory  */
-struct gmplyr *gp,
-INT you)
+void
+gi_invutl(gp,you)                  /* display objects in user's inventory  */
+struct gmplyr *gp;
+int you;
 {
-     INT i;
-     INT nobjs=0;
      struct gamobj **gpobjs;
+     int nobjs,i;
 
-     (VOID)nobjs;
      gpobjs=gp->gpobjs;
      switch (nobjs=gp->npobjs) {
      case 0:
@@ -355,12 +300,12 @@ INT you)
      }
 }
 
-CHAR *
-dobutl(                            /* place an "a" or "an" in front of obj */
-struct gamobj *object)
+char *
+dobutl(object)                     /* place an "a" or "an" in front of obj */
+struct gamobj *object;
 {
-     static CHAR retval[4][40];
-     static INT cycle=0;
+     static char retval[4][40];
+     static int cycle=0;
 
      cycle=((cycle+1)&3);
      if (object->flags&NEEDAN) {
@@ -373,11 +318,11 @@ struct gamobj *object)
      return(retval[cycle]);
 }
 
-VOID
-locogps(                           /* describe players in current room     */
-struct gmplyr *gp)
+void
+locogps(gp)                        /* describe players in current room     */
+struct gmplyr *gp;
 {
-     INT i,ncngps;
+     int i,ncngps;
      struct gmplyr *locogp;
 
      setmem(ugparr,ugasiz,0);
@@ -434,12 +379,11 @@ struct gmplyr *gp)
      }
 }
 
-INT
-ngpscn(                            /* count users in room with specific usr*/
-struct gmplyr *gp)
+int
+ngpscn(gp)                         /* count users in room with specific usr*/
+struct gmplyr *gp;
 {
-     INT i;
-     INT retval=0;
+     int i,retval=0;
      struct gmplyr *ogp;
 
      for (i=0 ; i < nterms ; i++) {
@@ -453,12 +397,11 @@ struct gmplyr *gp)
      return(retval);
 }
 
-INT
-ngpslc(                            /* count users in a specified location  */
-INT locno)
+int
+ngpslc(locno)                      /* count users in a specified location  */
+int locno;
 {
-     INT i;
-     INT retval=0;
+     int i,retval=0;
 
      for (i=0 ; i < nterms ; i++) {
           if (gmparr[i].gamloc == locno) {
@@ -468,23 +411,23 @@ INT locno)
      return(retval);
 }
 
-GBOOL
-findgp(                            /* check room for a given player        */
-CHAR *stg)
+int
+findgp(stg)                        /* check room for a given player        */
+char *stg;
 {
      for (ogmptr=gmparr,othusn=0 ; othusn < nterms ; ogmptr++,othusn++) {
           if (ogmptr->gamloc == gmpptr->gamloc) {
                if (sameto(stg,ogmptr->attnam) && ckinvs(ogmptr)) {
-                    return(TRUE);
+                    return(1);
                }
           }
      }
-     return(FALSE);
+     return(0);
 }
 
-GBOOL
-fgamgp(                            /* check game for a specified player    */
-CHAR *stg)
+int
+fgamgp(stg)                        /* check game for a specified player    */
+char *stg;
 {
      for (ogmptr=gmparr,othusn=0 ; othusn < nterms ; ogmptr++,othusn++) {
           if (ogmptr->gamloc != -1 && sameas(stg,ogmptr->plyrid)) {
@@ -494,22 +437,22 @@ CHAR *stg)
      return(0);
 }
 
-GBOOL
-chkobj(                            /* check player for a specified object  */
-struct gamobj *obj)
+int
+chkobj(obj)                        /* check player for a specified object  */
+struct gamobj *obj;
 {
      for (objno=0 ; objno < ogmptr->npobjs ; objno++) {
           if (ogmptr->gpobjs[objno] == obj) {
-               return(TRUE);
+               return(1);
           }
      }
-     return(FALSE);
+     return(0);
 }
 
 struct gamobj *
-fndpobj(                           /* check user for specified object name*/
-struct gmplyr *gp,
-CHAR *stg)
+fndpobj(gp,stg)                    /* check user for specified object name*/
+struct gmplyr *gp;
+char *stg;
 {
      for (objno=0 ; objno < gp->npobjs ; objno++) {
           if (sameto(stg,gp->gpobjs[objno]->name)) {
@@ -520,16 +463,16 @@ CHAR *stg)
 }
 
 struct gamobj *
-fgmpobj(                           /* check current user for specified obj */
-CHAR *stg)
+fgmpobj(stg)                       /* check current user for specified obj */
+char *stg;
 {
      return(fndpobj(gmpptr,stg));
 }
 
 struct gamobj *
-fndlobj(                           /* check a location for an object       */
-struct gamloc *loc,
-CHAR *stg)
+fndlobj(loc,stg)                   /* check a location for an object       */
+struct gamloc *loc;
+char *stg;
 {
      for (objno=0 ; objno < loc->nlobjs ; objno++) {
           if (sameto(stg,loc->lcobjs[objno]->name)) {
@@ -540,16 +483,16 @@ CHAR *stg)
 }
 
 struct gamobj *
-fgmlobj(                           /* check current user loc for an object */
-CHAR *stg)
+fgmlobj(stg)                       /* check current user loc for an object */
+char *stg;
 {
      return(fndlobj(gmlptr,stg));
 }
 
-VOID
-takpobj(                           /* take an object from a player         */
-struct gmplyr *gp,
-INT objino)
+void
+takpobj(gp,objino)                 /* take an object from a player         */
+struct gmplyr *gp;
+int objino;
 {
      if (--(gp->npobjs) != objino) {
           gp->gpobjs[objino]=gp->gpobjs[gp->npobjs];
@@ -557,17 +500,17 @@ INT objino)
      }
 }
 
-VOID
-tgmpobj(                           /* take an object from current player   */
-INT objino)
+void
+tgmpobj(objino)                    /* take an object from current player   */
+int objino;
 {
      takpobj(gmpptr,objino);
 }
 
-VOID
-taklobj(                           /* take an object from a location       */
-struct gamloc *loc,
-INT objino)
+void
+taklobj(loc,objino)                /* take an object from a location       */
+struct gamloc *loc;
+int objino;
 {
      loc->nlobjs--;
      if (loc->nlobjs != objino) {
@@ -575,76 +518,74 @@ INT objino)
      }
 }
 
-VOID
-tgmlobj(                           /* take an object from current usr loc  */
-INT objino)
+void
+tgmlobj(objino)                    /* take an object from current usr loc  */
+int objino;
 {
      taklobj(gmlptr,objino);
 }
 
-VOID
-putpobj(                           /* give a player an object              */
-struct gmplyr *gp,
-struct gamobj *obj,
-INT value)
+void
+putpobj(gp,obj,value)              /* give a player an object              */
+struct gmplyr *gp;
+struct gamobj *obj;
+int value;
 {
-     gp->obvals[gp->npobjs]=(SHORT)value;
+     gp->obvals[gp->npobjs]=value;
      gp->gpobjs[(gp->npobjs)++]=obj;
 }
 
-VOID
-pgmpobj(                           /* give current player an object        */
-struct gamobj *obj,
-INT value)
+void
+pgmpobj(obj,value)                 /* give current player an object        */
+struct gamobj *obj;
+int value;
 {
      putpobj(gmpptr,obj,value);
 }
 
-VOID
-putlobj(                           /* put an object in a location          */
-struct gamloc *loc,
-struct gamobj *obj)
+void
+putlobj(loc,obj)                   /* put an object in a location          */
+struct gamloc *loc;
+struct gamobj *obj;
 {
      loc->lcobjs[(loc->nlobjs)++]=obj;
 }
 
-VOID
-pgmlobj(                           /* put an object in current players loc */
-struct gamobj *obj)
+void
+pgmlobj(obj)                       /* put an object in current players loc */
+struct gamobj *obj;
 {
      putlobj(gmlptr,obj);
 }
 
-CHAR *
-upperc(                            /* capitalize 1st letter-lower case rest*/
-CHAR *stg)
+char *
+upperc(stg)                        /* capitalize 1st letter-lower case rest*/
+char *stg;
 {
-     CHAR *tmp;
-     static CHAR retstg[40];
+     char *tmp;
+     static char retstg[40];
 
-     retstg[0]=(CHAR)toupper(*stg);
+     retstg[0]=toupper(*stg);
      for (tmp=retstg+1 ; *++stg != '\0' ; ) {
-          *tmp++=(CHAR)tolower(*stg);
+          *tmp++=tolower(*stg);
      }
      *tmp='\0';
      return(retstg);
 }
 
 struct binwrd *
-binchk(                            /* check command array for a word       */
-CHAR *stgptr,
-struct binwrd table[],
-INT length)
+binchk(stgptr,table,length)        /* check command array for a word       */
+char *stgptr;
+struct binwrd table[];
+int length;
 {
-     INT cond;
-     struct binwrd *low;
-     struct binwrd *mid;
-     struct binwrd *high;
+     int cond;
+     struct binwrd *low,*mid,*high;
 
      low=&table[0];
      high=&table[length-1];
      while (low <= high) {
-          mid=low+((INT)(high-low))/2;
+          mid=low+((int)(high-low))/2;
           if ((cond=strcmp(stgptr,mid->word)) < 0) {
                if (mid == low) {
                     break;
@@ -663,3 +604,4 @@ INT length)
      }
      return(NULL);
 }
+

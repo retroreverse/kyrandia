@@ -1,0 +1,5 @@
+C:\BC5\lib\c0d32.obj kyraloc.obj kyrandia.obj kyranim.obj kyrcmds.obj kyrlocs.obj kyrobjr.obj kyrobjs.obj kyrprot.obj kyrrous.obj kyrspel.obj kyrsysp.obj kyrutil.obj gamutils.obj
+C:\WGNT\galkyr
+C:\WGNT\galkyr
+C:\BC5\lib\cw32mti.lib C:\BC5\lib\import32.lib C:\WGDEV\dlib\WNT\galentl.lib C:\WGDEV\dlib\WNT\wgserver.lib C:\WGDEV\dlib\WNT\galgsbl.lib -m -n -s -Tpd -c -w-inq
+C:\WGDEV\dlib\WNT\nodef.def

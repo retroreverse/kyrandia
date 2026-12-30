@@ -1,0 +1,19 @@
+\run286\bc3\lib\c0phdll  +
+\bbsv6\phobj\kyraloc     +
+\bbsv6\phobj\kyrandia    +
+\bbsv6\phobj\kyranim     +
+\bbsv6\phobj\kyrcmds     +
+\bbsv6\phobj\kyrlocs     +
+\bbsv6\phobj\kyrobjr     +
+\bbsv6\phobj\kyrobjs     +
+\bbsv6\phobj\kyrprot     +
+\bbsv6\phobj\kyrrous     +
+\bbsv6\phobj\kyrspel     +
+\bbsv6\phobj\kyrsysp     +
+\bbsv6\phobj\kyrutil     +
+\bbsv6\phobj\gamutils
+\bbsv6\galkyr
+nul
+phapi galimp gsblimp /Twd /s /n
+\bbsv6\dlib\nodef
+
