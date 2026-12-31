@@ -32,11 +32,11 @@ python3 build.py --target utils  # support utilities only
 
 Original per-target handoff and recovery notes are preserved in `dos/`, `nt/`, `utils/`, or `docs/`.
 
-## Known Original Bugs & DOS/NT Divergences (For Future Light-Patch Pass)
+## Known Original Bugs & DOS/NT Notes
 
-> Kept verbatim in this repository to preserve byte-exactness (`cmp -s` exit 0). Planned for cleanup in a future light-patch branch.
+> Preserved verbatim to maintain byte-exactness (`cmp -s` exit 0) against the original binary.
 
-- **Obsidian DOS vs. NT Audit Findings (P0/P1/P2):**
+- **DOS vs. NT Audit Notes:**
   - **P0 (NT `K2`/`K3`):** Stock 7.00 NT build crashes host on entry transmit (state 0) and empty input (state 1) — fixed in Elwynor 7.20 (`mstkyr`).
   - **P1 (`K1`/`K4`/`K8`):** Native 32-bit DB layout conflicts with `.BCR` schemas; `spl033` wrong spell effect text & missing arg; `kyraedit` capacity prompt edits inventory instead of capacity.
 - **Upstream GitHub Release:** `main` is based directly on [`elwynor/mstkyr`](https://github.com/elwynor/mstkyr) with its official license preserved; byte-exact baseline is on branch `byte-exact` (tag `byte-exact`), and the diff is saved in `patches/elwynor-mstkyr.diff`.
