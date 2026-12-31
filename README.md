@@ -188,14 +188,31 @@ Unified MajorBBS / Worldgroup source repository (DOS + NT + support utilities).
 
 ## Build & Verification
 
+### Worldgroup 3.x NT (`MSTKYR.DLL`, Borland C++ 5.0)
+
+Build `MSTKYR.DLL` on Linux (via Wine + Borland C++ 5.0) or natively on Windows:
+
 ```bash
-python3 build.py                 # build & verify all targets (DOS, NT, utils)
-python3 build.py --target dos    # DOS only (or BUILD_TARGET=dos)
-python3 build.py --target nt     # NT only  (or BUILD_TARGET=nt)
-python3 build.py --target utils  # support utilities only
+# Linux (Wine, private nt/.wine prefix)
+RETRO_WORKSPACE=/path/to/workspace python3 nt/build.py
+
+# Or with explicit toolchain overrides:
+BC5=/path/to/BC5 WG3_INC=/path/to/wg3/inc WG3_LIB=/path/to/wg3/lib python3 nt/build.py
 ```
 
-Original per-target handoff and recovery notes are preserved in `dos/`, `nt/`, `utils/`, or `docs/`.
+```bat
+REM Native Windows (Borland C++ 5.0 + Worldgroup 3.x SDK)
+cd nt
+set BC5=C:\BC5
+set WGDEV=C:\WGDEV
+BUILD.BAT
+```
+
+Outputs `nt/out/MSTKYR.DLL` (exports `_init__mstkyr` @1, links against `cw3220mt.DLL`, `WGSERVER.EXE`, and `GALGSBL.dll`). Compile `Dist/MSTKYRM.MSG`, `Dist/MSTKYRL.MSG`, and `Dist/MSTKYRS.MSG` with `WGSMSX.EXE` to produce the matching `.MCV` catalogs. See `RELEASE_NOTES.md` for the drop-in sysop package manifest.
+
+### Historical Byte-Exact Baseline (`byte-exact` branch)
+
+The original Galacticomm `GALKYR.DLL` (7.00 / WG2 / WG3 DOS & NT) byte-exact reconstruction is preserved on the `byte-exact` branch (`byte-exact-7.2` / `byte-exact-baseline` tags).
 
 ## Known Original Bugs & DOS/NT Notes
 
